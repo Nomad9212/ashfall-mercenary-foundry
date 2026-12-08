@@ -69,3 +69,6 @@ Creator-approved dark industrial fantasy palette, brass borders, charcoal panels
 
 ## Release 1.16 — first hosted soundtrack track
 Kogda Nado.mp3 confirmed in main repository tree (5,070,913 bytes). Configured as initial shared track with URL-encoded space and general first-track fallback. Removed unavailable Bodark from active playlist pending upload. Existing generator scripts unchanged; simulated playback controls, local fallback and shared-source restoration passed. Browser playback remains unverified.
+
+## Release 1.17 — soundtrack removal
+Removed the soundtrack interface, scripts and styles at creator request following unsuccessful playback. Preserved uploaded audio in the repository, visual overhaul, reference galleries, generator and collection logic. Remaining scripts checked for exact equality and syntax. Do not restore the soundtrack without creator approval.
