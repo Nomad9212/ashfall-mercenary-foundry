@@ -41,15 +41,15 @@ nav button[aria-current=page]{background:#352b24;border-color:#c9a675;box-shadow
 @media print{body,section,details{background:white;color:black;box-shadow:none}h2,h3,#view>details>summary{color:black}.reference-gallery{display:none!important}.eyebrow,.muted,small,label{color:#333}}
 </style><main><header><div class="eyebrow">ASHFALL UNIVERSE / CREATION TOOL</div><h1>Mercenary Foundry</h1><div class="muted">Every company has a story.</div></header>
 <details id="soundtrack">
-<summary><span>Ashfall Soundtrack</span><small id="music-summary">Bodark · paused</small></summary>
-<label for="music-track">Track</label><select id="music-track"><option value="bodark">Bodark — grim_death42</option></select>
+<summary><span>Ashfall Soundtrack</span><small id="music-summary">Kogda Nado · paused</small></summary>
+<label for="music-track">Track</label><select id="music-track"><option value="kogda">Kogda Nado</option></select>
 <audio id="music-audio" controls preload="none" aria-label="Ashfall soundtrack player"></audio>
 <div class="row music-actions"><button type="button" id="music-play">Play</button><button type="button" id="music-repeat" aria-pressed="false">Repeat: off</button><button type="button" id="music-mute" aria-pressed="false">Mute</button></div>
 <p id="music-status" class="music-status" role="status" aria-live="polite">Select Play to start. Music never starts automatically.</p>
-<div class="music-credit">Bodark • grim_death42 • 3:41 • Creator-authorized soundtrack</div>
+<div class="music-credit">Ashfall original soundtrack • Kogda Nado</div>
 <div class="music-local"><label for="music-local-file">Optional: play your own local audio file</label><input id="music-local-file" type="file" accept="audio/*,.mp3,.m4a,.wav,.ogg"><button type="button" id="music-shared" hidden>Return to shared soundtrack</button><small>Local files stay on this device and are not uploaded. Local selection lasts until the page closes.</small></div>
 </details>
-<button id="random" class="primary">Randomize everything</button><nav aria-label="Foundry navigation"><button id="custom">Custom</button><button id="home">Dossier</button><button id="saved">Collection</button></nav><button id="startover" class="reset">Start over</button><div id="view"></div><p id="toast" role="status" aria-live="polite"></p><footer><small>Version 1.15 • All generated companies are non-canon • No account required.</small></footer></main><script>
+<button id="random" class="primary">Randomize everything</button><nav aria-label="Foundry navigation"><button id="custom">Custom</button><button id="home">Dossier</button><button id="saved">Collection</button></nav><button id="startover" class="reset">Start over</button><div id="view"></div><p id="toast" role="status" aria-live="polite"></p><footer><small>Version 1.16 • All generated companies are non-canon • No account required.</small></footer></main><script>
 // Public starter catalog. Named places and basic setting terms are from the prior canon audit; all company options are proposals.
 const YEAR=755;
 // v1.6: collection metadata is separate from generated fields.
@@ -524,15 +524,16 @@ $('startover').onclick=startOver;$('random').onclick=randomize;$('home').onclick
  'use strict';
  const byId=id=>document.getElementById(id);
  const audio=byId('music-audio'), track=byId('music-track'), play=byId('music-play'), repeat=byId('music-repeat'), mute=byId('music-mute'), status=byId('music-status'), summary=byId('music-summary'), local=byId('music-local-file'), shared=byId('music-shared');
- const tracks={bodark:{name:'Bodark',url:'Bodark.mp3'}};
+ const tracks={kogda:{name:'Kogda Nado',url:'Kogda%20Nado.mp3'}};
+ const firstTrack=Object.keys(tracks)[0];
  let localUrl=null,localName='',prefs={repeat:false,muted:false};
  try{const saved=JSON.parse(localStorage.getItem('ashfall-soundtrack-v1')||'{}');prefs.repeat=saved.repeat===true;prefs.muted=saved.muted===true;}catch{}
  function savePrefs(){try{localStorage.setItem('ashfall-soundtrack-v1',JSON.stringify({repeat:audio.loop,muted:audio.muted}));}catch{}}
  audio.loop=prefs.repeat;audio.muted=prefs.muted;
- function title(){return localName||tracks[track.value]?.name||'Bodark';}
+ function title(){return localName||tracks[track.value]?.name||tracks[firstTrack].name;}
  function sync(){play.textContent=audio.paused?'Play':'Pause';repeat.textContent='Repeat: '+(audio.loop?'on':'off');repeat.setAttribute('aria-pressed',String(audio.loop));mute.textContent=audio.muted?'Unmute':'Mute';mute.setAttribute('aria-pressed',String(audio.muted));summary.textContent=title()+' · '+(audio.paused?'paused':'playing');}
  function releaseLocal(){if(localUrl){URL.revokeObjectURL(localUrl);localUrl=null;}localName='';track.disabled=false;shared.hidden=true;local.value='';}
- function loadShared(){audio.pause();releaseLocal();audio.src=tracks[track.value]?.url||tracks.bodark.url;audio.load();status.textContent='Press Play to start the shared soundtrack. If unavailable, select a local audio file below.';sync();}
+ function loadShared(){audio.pause();releaseLocal();audio.src=tracks[track.value]?.url||tracks[firstTrack].url;audio.load();status.textContent='Press Play to start the shared soundtrack. If unavailable, select a local audio file below.';sync();}
  async function togglePlay(){if(!audio.paused){audio.pause();return;}try{await audio.play();status.textContent='Playing '+title()+'.';}catch{status.textContent='Playback unavailable. Select a local MP3 below, or try again after the shared audio file is published.';}sync();}
  play.addEventListener('click',togglePlay);
  repeat.addEventListener('click',()=>{audio.loop=!audio.loop;savePrefs();sync();});
@@ -543,6 +544,6 @@ $('startover').onclick=startOver;$('random').onclick=randomize;$('home').onclick
  for(const event of ['play','pause','ended','volumechange'])audio.addEventListener(event,sync);
  audio.addEventListener('error',()=>{status.textContent=localUrl?'This local file could not be played. Try an MP3 or M4A.':'Shared audio is not available yet. Select a local MP3 below.';sync();});
  audio.addEventListener('volumechange',savePrefs);
- audio.src=tracks.bodark.url;sync();
+ audio.src=tracks[firstTrack].url;sync();
 })();
 </script></html>
