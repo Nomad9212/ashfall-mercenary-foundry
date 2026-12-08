@@ -1,6 +1,6 @@
 <!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Ashfall • Mercenary Foundry</title><style>
 :root{color-scheme:dark;--bg:#171b1a;--panel:#232a28;--line:#45514b;--ink:#f2eade;--muted:#b5c1b9;--accent:#ddb183}*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 system-ui,sans-serif}main{max-width:850px;margin:auto;padding:20px}header{padding:24px 0}h1,h2{line-height:1.15;margin:8px 0;font-family:Georgia,serif}h1{font-size:clamp(32px,7vw,52px)}small,.muted{color:var(--muted)}.eyebrow{letter-spacing:.16em;color:var(--accent);font-size:12px}button,input,select,textarea{font:inherit;color:inherit;border:1px solid var(--line);border-radius:8px;padding:10px;background:var(--panel)}button{cursor:pointer;min-height:44px}button:hover{border-color:var(--accent)}.primary{background:var(--accent);color:#211b15;font-weight:700;border:0;width:100%;font-size:18px}nav,.row{display:flex;gap:8px;flex-wrap:wrap}nav button{flex:1}section,details{border:1px solid var(--line);border-radius:12px;padding:16px;margin:12px 0;background:var(--panel)}summary{cursor:pointer;font-weight:700;padding:4px 0}label{display:block;color:var(--muted);font-size:13px}input,select,textarea{width:100%;margin:4px 0 10px;background:var(--bg)}[hidden]{display:none!important}input[type=checkbox]{width:auto;margin:0}.field{padding:10px 0;border-top:1px solid var(--line)}.field p{margin:4px 0}.field .row{justify-content:flex-end}.field button{min-height:36px;font-size:13px;padding:4px 10px}.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:10px}.warn{color:#f4c58c}#toast{min-height:24px;color:var(--accent)}@media print{body{background:white;color:black}button,nav,.controls,#toast,header,footer{display:none!important}details{background:white;color:black;break-inside:avoid}main{max-width:none}} .chips{display:flex;flex-wrap:wrap;gap:7px;margin:8px 0}.chip{border:1px solid #777;background:transparent;padding:8px 12px;border-radius:20px;min-height:40px}.species-review{border-style:dashed}.chip[aria-pressed=true]{background:#ad8054;color:#101515;border-color:#d7b58b}.field{padding:12px 0;border-bottom:1px solid #424944} .field p{margin:6px 0} nav{margin:10px 0}nav button[aria-current=page]{border-color:var(--accent);color:var(--accent)}.reset{width:100%;background:transparent}.field details{padding:10px;margin:4px 0}.field .row input{flex:1;min-width:130px;margin:0;width:auto}.field .row{align-items:center;justify-content:flex-start}section .primary{margin-top:10px}textarea{min-height:100px}.compare-table{width:100%;border-collapse:collapse;table-layout:fixed;font-size:13px;overflow-wrap:anywhere}.compare-table th,.compare-table td{text-align:left;vertical-align:top;padding:7px;border:1px solid var(--line)}.art-preview{white-space:pre-wrap;overflow-wrap:anywhere;font-size:13px}.gallery img{max-width:100%;border-radius:8px}.gallery figure{margin:10px 0}.controls{margin-top:12px}button:disabled{opacity:.4;cursor:default}button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible,summary:focus-visible{outline:2px solid var(--accent);outline-offset:3px}.field button{min-height:44px}.field .chip{min-height:44px} @media(max-width:480px){main{padding:12px}nav button{font-size:13px;padding:8px 4px}section,details{padding:12px}header{padding:12px 0}}
-#soundtrack{padding:12px 16px;margin:0 0 14px}#soundtrack summary{display:flex;align-items:center;justify-content:space-between;gap:8px}#soundtrack summary::before{content:'♫';color:var(--accent);margin-right:3px}#soundtrack summary span:first-child{flex:1}#soundtrack audio{display:block;width:100%;margin:8px 0 12px}#soundtrack .music-actions{align-items:center;gap:8px}#soundtrack .music-actions button{flex:1;min-width:100px}#soundtrack .music-status{font-size:13px;color:var(--muted);margin:8px 0}#soundtrack .music-local{margin-top:12px;border-top:1px solid var(--line);padding-top:10px}#soundtrack .music-local input{font-size:13px}#soundtrack .music-credit{font-size:12px;color:var(--muted)}@media print{#soundtrack{display:none!important}}
+
 
 /* v1.15: dark industrial fantasy presentation. Artwork is optional, never a prerequisite for generation. */
 :root{--bg:#101113;--panel:#1c1d20;--line:#514b42;--ink:#efe6d8;--muted:#b8b3ac;--accent:#c9a675;--brass:#8c704b;--crimson:#792e32}
@@ -26,8 +26,8 @@ nav button[aria-current=page]{background:#352b24;border-color:#c9a675;box-shadow
 .field{border-color:#534a40}
 .eyebrow{color:var(--accent)}
 .warn{border-left:2px solid #bb8d62;padding-left:10px}
-#soundtrack{border-left:3px solid var(--brass);border-radius:8px}
-#soundtrack summary{color:#e1cbab}
+
+
 .reference-gallery{margin:10px 0 14px;padding:10px;border:1px solid #514b42;background:#121315;border-radius:6px;box-shadow:none}
 .reference-gallery>summary{font-size:13px;font-family:system-ui,sans-serif;color:#cab18f;font-weight:600}
 .reference-art-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,180px),1fr));gap:10px;margin-top:10px}
@@ -40,16 +40,7 @@ nav button[aria-current=page]{background:#352b24;border-color:#c9a675;box-shadow
 @media(max-width:480px){main{padding:12px}header{min-height:198px;padding:24px 16px}header h1{font-size:32px}#view>details>summary{font-size:17px}.reference-art-grid{grid-template-columns:1fr 1fr}.reference-art-grid img{max-height:250px}}
 @media print{body,section,details{background:white;color:black;box-shadow:none}h2,h3,#view>details>summary{color:black}.reference-gallery{display:none!important}.eyebrow,.muted,small,label{color:#333}}
 </style><main><header><div class="eyebrow">ASHFALL UNIVERSE / CREATION TOOL</div><h1>Mercenary Foundry</h1><div class="muted">Every company has a story.</div></header>
-<details id="soundtrack">
-<summary><span>Ashfall Soundtrack</span><small id="music-summary">Kogda Nado · paused</small></summary>
-<label for="music-track">Track</label><select id="music-track"><option value="kogda">Kogda Nado</option></select>
-<audio id="music-audio" controls preload="none" aria-label="Ashfall soundtrack player"></audio>
-<div class="row music-actions"><button type="button" id="music-play">Play</button><button type="button" id="music-repeat" aria-pressed="false">Repeat: off</button><button type="button" id="music-mute" aria-pressed="false">Mute</button></div>
-<p id="music-status" class="music-status" role="status" aria-live="polite">Select Play to start. Music never starts automatically.</p>
-<div class="music-credit">Ashfall original soundtrack • Kogda Nado</div>
-<div class="music-local"><label for="music-local-file">Optional: play your own local audio file</label><input id="music-local-file" type="file" accept="audio/*,.mp3,.m4a,.wav,.ogg"><button type="button" id="music-shared" hidden>Return to shared soundtrack</button><small>Local files stay on this device and are not uploaded. Local selection lasts until the page closes.</small></div>
-</details>
-<button id="random" class="primary">Randomize everything</button><nav aria-label="Foundry navigation"><button id="custom">Custom</button><button id="home">Dossier</button><button id="saved">Collection</button></nav><button id="startover" class="reset">Start over</button><div id="view"></div><p id="toast" role="status" aria-live="polite"></p><footer><small>Version 1.16 • All generated companies are non-canon • No account required.</small></footer></main><script>
+<button id="random" class="primary">Randomize everything</button><nav aria-label="Foundry navigation"><button id="custom">Custom</button><button id="home">Dossier</button><button id="saved">Collection</button></nav><button id="startover" class="reset">Start over</button><div id="view"></div><p id="toast" role="status" aria-live="polite"></p><footer><small>Version 1.17 • All generated companies are non-canon • No account required.</small></footer></main><script>
 // Public starter catalog. Named places and basic setting terms are from the prior canon audit; all company options are proposals.
 const YEAR=755;
 // v1.6: collection metadata is separate from generated fields.
@@ -519,31 +510,4 @@ let backup=el('details',null,v);el('summary','Import / export collection',backup
 
 $('startover').onclick=startOver;$('random').onclick=randomize;$('home').onclick=render;$('custom').onclick=showCustom;$('saved').onclick=showSaved;showCustom();
 
-</script><script>
-(function(){
- 'use strict';
- const byId=id=>document.getElementById(id);
- const audio=byId('music-audio'), track=byId('music-track'), play=byId('music-play'), repeat=byId('music-repeat'), mute=byId('music-mute'), status=byId('music-status'), summary=byId('music-summary'), local=byId('music-local-file'), shared=byId('music-shared');
- const tracks={kogda:{name:'Kogda Nado',url:'Kogda%20Nado.mp3'}};
- const firstTrack=Object.keys(tracks)[0];
- let localUrl=null,localName='',prefs={repeat:false,muted:false};
- try{const saved=JSON.parse(localStorage.getItem('ashfall-soundtrack-v1')||'{}');prefs.repeat=saved.repeat===true;prefs.muted=saved.muted===true;}catch{}
- function savePrefs(){try{localStorage.setItem('ashfall-soundtrack-v1',JSON.stringify({repeat:audio.loop,muted:audio.muted}));}catch{}}
- audio.loop=prefs.repeat;audio.muted=prefs.muted;
- function title(){return localName||tracks[track.value]?.name||tracks[firstTrack].name;}
- function sync(){play.textContent=audio.paused?'Play':'Pause';repeat.textContent='Repeat: '+(audio.loop?'on':'off');repeat.setAttribute('aria-pressed',String(audio.loop));mute.textContent=audio.muted?'Unmute':'Mute';mute.setAttribute('aria-pressed',String(audio.muted));summary.textContent=title()+' · '+(audio.paused?'paused':'playing');}
- function releaseLocal(){if(localUrl){URL.revokeObjectURL(localUrl);localUrl=null;}localName='';track.disabled=false;shared.hidden=true;local.value='';}
- function loadShared(){audio.pause();releaseLocal();audio.src=tracks[track.value]?.url||tracks[firstTrack].url;audio.load();status.textContent='Press Play to start the shared soundtrack. If unavailable, select a local audio file below.';sync();}
- async function togglePlay(){if(!audio.paused){audio.pause();return;}try{await audio.play();status.textContent='Playing '+title()+'.';}catch{status.textContent='Playback unavailable. Select a local MP3 below, or try again after the shared audio file is published.';}sync();}
- play.addEventListener('click',togglePlay);
- repeat.addEventListener('click',()=>{audio.loop=!audio.loop;savePrefs();sync();});
- mute.addEventListener('click',()=>{audio.muted=!audio.muted;savePrefs();sync();});
- track.addEventListener('change',loadShared);
- shared.addEventListener('click',loadShared);
- local.addEventListener('change',()=>{const file=local.files?.[0];if(!file)return;audio.pause();if(localUrl)URL.revokeObjectURL(localUrl);localUrl=URL.createObjectURL(file);localName=file.name.replace(/\.[^.]+$/,'');track.disabled=true;shared.hidden=false;audio.src=localUrl;audio.load();status.textContent='Local track loaded. Press Play.';sync();});
- for(const event of ['play','pause','ended','volumechange'])audio.addEventListener(event,sync);
- audio.addEventListener('error',()=>{status.textContent=localUrl?'This local file could not be played. Try an MP3 or M4A.':'Shared audio is not available yet. Select a local MP3 below.';sync();});
- audio.addEventListener('volumechange',savePrefs);
- audio.src=tracks[firstTrack].url;sync();
-})();
 </script></html>
