@@ -48,3 +48,6 @@ Next priority: Section 9 — review the public Great and minor House catalog and
 
 ## Release 1.9 — Section 17 equipment design references
 84 fields, 1,274 options. Added 28 optional manually selected fictional military-inspired equipment, transport, protective clothing and provenance references, plus seven design styles. References describe aesthetic families only, not actual weapon models or specifications. 5,000 generator tests passed; manual selection preservation and dossier/image prompt inclusion verified. Physical browser testing remains open. Resume Section 9 House catalog review next.
+
+## Release 1.10 — Section 9 House review
+84 fields, 1,289 options, 18 named Houses. Added eight original noble Houses and two further manuscript/historical House references as manual selections. Volkov classified as independent, not a Great House or Royal. Preserved historical status of Draeven; uncertain rankings and local availability remain unresolved. House status notes included in dossiers and prompts; no secret genealogies or unique faction assets included. 5,000 generation tests passed; manual House selections preserved. House-specific naming, comprehensive territory mapping and separate dedicated House dossiers remain follow-up work. Next: Section 10 bestiary and domesticated creatures.
