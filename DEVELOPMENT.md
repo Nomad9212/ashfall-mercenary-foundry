@@ -1,0 +1,42 @@
+# Mercenary Foundry — Development register
+
+## Release 1.7
+Standalone public Ashfall fiction generator; 83 catalog fields, 1,229 options. No account, backend or external AI dependency. index.html contains the data catalog, pure generation helpers and browser UI. The public repository must not contain unpublished source excerpts, private source URLs or sealed cosmology.
+
+## Design rules
+- One-click generation; optional custom choices, editable fields and field/section rerolls.
+- Keep proposed company facts separate from established setting lore. The default generated dossier is not canon.
+- Source-listed species with uncertain local availability are manual-only. Limbrins must never be automatically introduced. Do not distribute unique or restricted faction assets.
+- Current setting year 755 A.S. Dustwatch fell in 749 A.S.; ruins may be an area of activity, not a functioning city.
+- Principal pantheon, Forgotten Gods and Progenitor-centered beliefs are distinct; religious affiliation does not prove divine powers or secret knowledge.
+- Keep equipment references descriptive and fictional, not technical operating instructions.
+- Do not generate images automatically. Image prompt requires confirmation before image generation.
+
+## Storage and exports
+The legacy localStorage key ashfall-foundry-v04 is retained. Collections are local to the browser and device, not synced. Collection JSON preserves metadata and legacy artwork; creator notes are not included in copied AI prompts. Individual text exports are readable profiles. Import merges records and retains conflicting versions. Invalid original storage blocks writes until the creator explicitly chooses recovery/replacement; export the original first. Old records may have missing fields or unknown timestamps. Opening complete records preserves them; opening incomplete records proposes missing values until saved. Approval is a local label, and changing an approved saved profile resets it to Draft.
+
+## Verification at 1.7
+- 5,000 generated profiles with accumulated reserved names: no missing fields, invalid counts/founding dates, unauthorized random species, duplicate generated names or tested ancient pantheon mismatches.
+- Custom species and deity choices, post-fall ruins, prompt field completeness, malformed import rejection and metadata backup round-trip checked.
+- JavaScript syntax checked. Simulated DOM/storage smoke test executed startup, randomize, save, open, unchanged approval retention, edit-to-Draft, notes retention, and collection comparison rendering path.
+- These are not real-browser layout, clipboard, file download, VoiceOver or physical iPhone tests. Pages deployment is asynchronous.
+
+## Continuing backlog
+Maintain this list as new needs are found. Do not treat an item as implemented without a verified change.
+
+| Priority | Item | Status |
+| --- | --- | --- |
+| P0 | Real-device Safari/iPhone and desktop browser interaction tests, clipboard, printing, import/export, touch, keyboard and screen reader | Open |
+| P0 | Export/recovery tests using real older collections, storage quota and malformed backups; validate imported data without silently discarding originals | Open |
+| P1 | Complete source audit of locally available species, House classifications, settlements and districts, including unresolved House catalogs | Open |
+| P1 | Resolve author-facing chronology and geographic disagreements; verify historical naming, calendars and regional language details | Open |
+| P1 | Review all available bestiary, working animals and named public manufacturers; distinguish rare/unique assets and proposed options | Open |
+| P1 | Audit dependency relationships between all fields and warnings; preserve manual selections | Open |
+| P1 | Improve narrative prose variety and optional history depth while maintaining dates and continuity | Open |
+| P1 | Consolidate public lore reference, distinguish source-established from proposed labels, and document restricted information boundaries | Open |
+| P2 | More distinctive company names, mottos, emblems, regional customs, and narrative hooks | Open |
+| P2 | Optional shared collection or version-control workflow, with explicit privacy and permissions; no automatic sync today | Open |
+| P2 | User feedback and issue reporting workflow; add automated regression harness and release checklist | Open |
+
+## Release workflow
+Fetch current index.html and blob SHA before editing. Preserve existing data keys and collection compatibility. Check syntax, generation invariants, explicit custom values, rerolls, names, prompts, metadata and import/export behavior before committing. Review public content for private source information. Verify Pages deployment separately. Record changes, unresolved decisions and test limits in the release notes.
