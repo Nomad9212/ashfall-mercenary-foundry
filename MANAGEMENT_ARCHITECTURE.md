@@ -1,6 +1,6 @@
 # Ashfall Foundry — Management architecture
 
-Status: approved development direction; implementation foundation v1.26. All simulated company events, dates, characters, costs and relationships are proposals, not automatic canon.
+Status: approved development direction; Phase 2 implemented in v1.27. All simulated company events, dates, characters, costs and relationships are proposals, not automatic canon.
 
 ## Boundaries
 
@@ -29,7 +29,7 @@ Add modules through explicit schema migrations. Keep state transitions determini
 | Phase | Module | Acceptance gate |
 |---|---|---|
 | 1 | Foundation / headquarters shell | Versioned optional state, calendar and chronicle, compatibility, safe save failure. Implemented in v1.26. |
-| 2 | Statistics and event/consequence engine | Proposed baseline or creator-set values; bounded stats; non-combat events with clear choices and recorded consequences; replay protection. |
+| 2 | Statistics and event/consequence engine | Implemented in v1.27: creator assessment, bounded statistics, non-combat events, recorded consequences and replay protection. |
 | 3 | Named personnel | Stable person IDs, names, civilian/professional backgrounds, roles, administrative records, joins/leaves, count reconciliation without automatic edits to approved dossier. |
 | 4 | Economy | Existing ledger integration, ordinary expenses, recurring obligations, due-date preview, explicit postings and rollback. |
 | 5 | Inventory and headquarters development | Ordinary assets, condition, provenance, facilities and maintenance records; no automated combat-equipment loadouts or acquisition. |
@@ -46,3 +46,6 @@ GitHub Pages is static hosting; do not store private creator data, credentials o
 ## Verification
 
 v1.26 tests: 5,000 generated profiles; no automatic simulation; month/year rollover; valid dates and journal sequencing; immutable transitions; stale-command rejection; unsupported-schema detection; JSON round trip; alternate copy without simulation; simulated UI initialization, day advancement, note creation, dossier/ledger/metadata preservation, failed-write rollback, revision conflict, reroll/save/open persistence. Actual iPhone browser testing is still needed. Simultaneous tabs/devices are not synchronized; use one active editing session and export regular backups. Management dates and journal are optional and non-canon.
+
+## Phase 2 implemented — v1.27
+Simulation schema 2 introduces optional pendingEvent, creator-assessed statistics and 12 non-combat workplace, community and commercial event templates with 36 choices. Valid schema-1 records migrate without changing dates, revision or existing journal; migration is persisted on the next successful management command. Default proposed assessment inputs are 50, but no assessment occurs until explicitly saved. Statistics remain 0–100. Event offers require assessed values and no pending event, prioritize unseen templates using their relevant statistic, and enforce seven fictional days between offers. Offers are manual; no automatic events on calendar advance. Each event is identified by its journal sequence, with event.issued and event.resolved entries recording template, event ID, chosen outcome and before/after values. Replay validation and revision checks prevent resolving the same event twice. Statistics cannot be reassessed while an event is open. The existing profile, canon metadata and treasury remain unchanged; no purchases, wages or automatic financial consequences are implemented in this phase. Existing journal text and schema-1 backups are preserved. Validation replays event choices against the current template catalog; future catalog changes must preserve old template definitions or introduce explicit migration/versioning. Tests passed 5,000 generator profiles, legacy migration, bounded deltas, cooldown, rollover, event persistence, duplicate resolution rejection, invalid-state rejection, backup/import and simulated UI save failure/recovery. Physical mobile and concurrent-browser testing remain outstanding.
