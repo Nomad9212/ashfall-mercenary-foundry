@@ -72,3 +72,6 @@ Kogda Nado.mp3 confirmed in main repository tree (5,070,913 bytes). Configured a
 
 ## Release 1.17 — soundtrack removal
 Removed the soundtrack interface, scripts and styles at creator request following unsuccessful playback. Preserved uploaded audio in the repository, visual overhaul, reference galleries, generator and collection logic. Remaining scripts checked for exact equality and syntax. Do not restore the soundtrack without creator approval.
+
+## Release 1.18 — tab navigation
+On tab change, close expanded detail elements and clear remembered dossier section expansion. Ignore detached detail toggle events. Retain expansion during same-tab dossier edits/rerolls. Simulated navigation, stale event, data retention and save/open tests passed; 100 fields and 1,527 choices unchanged. Real mobile test pending. Proposed future improvements: searchable categorized equipment visual references, collapsible sections, company artwork attachments, collection organization and reduced scrolling.
