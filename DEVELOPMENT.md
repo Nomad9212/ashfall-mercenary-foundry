@@ -40,3 +40,8 @@ Maintain this list as new needs are found. Do not treat an item as implemented w
 
 ## Release workflow
 Fetch current index.html and blob SHA before editing. Preserve existing data keys and collection compatibility. Check syntax, generation invariants, explicit custom values, rerolls, names, prompts, metadata and import/export behavior before committing. Review public content for private source information. Verify Pages deployment separately. Record changes, unresolved decisions and test limits in the release notes.
+
+## Release 1.8 — Section 8 species review
+83 fields, 1,239 options, 30 species and variant choices. Five starter species remain automatic; source-listed additional peoples are manually selectable with availability notes. Historical settlement evidence does not establish present population percentages. No automatic Limbrins, unique lineages or species-based professional assumptions. Mixed membership can occur in small companies. Tested 5,000 generations for complete profiles, valid membership size, distinct species and starter-pool membership; custom and legacy species preserved, dossier notes verified. Further regional species evidence and creator decisions remain open. Physical browser/device checks remain outstanding.
+
+Next priority: Section 9 — review the public Great and minor House catalog and historical status; distinguish confirmed political institutions, uncertain classifications and restricted lore.
