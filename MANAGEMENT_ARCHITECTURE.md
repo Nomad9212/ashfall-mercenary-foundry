@@ -70,3 +70,6 @@ Integrated dashboard, derived unified agenda, 35-day current-month calendar, tim
 
 ## Refinement program — Phase 8 suspended
 Creator approved local-first refinement of v1.33 baseline. See REFINEMENT_ROADMAP.md. No shared infrastructure authorized. v1.34 adds lazy responsive management navigation and optional beginner guide; schema 7 and existing data remain unchanged.
+
+## Refinement R2
+v1.35 keeps schema 7 and local collection backup format 3. Optional local checkpoint and recovery archive, guarded collection writes, rollback and repeatable synthetic regression runner documented in REFINEMENT_ROADMAP.md. Phase 8 remains suspended. Local stale-read protection is not shared synchronization.
