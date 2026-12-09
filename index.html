@@ -40,7 +40,7 @@ nav button[aria-current=page]{background:#352b24;border-color:#c9a675;box-shadow
 @media(max-width:480px){main{padding:12px}header{min-height:198px;padding:24px 16px}header h1{font-size:32px}#view>details>summary{font-size:17px}.reference-art-grid{grid-template-columns:1fr 1fr}.reference-art-grid img{max-height:250px}}
 @media print{body,section,details{background:white;color:black;box-shadow:none}h2,h3,#view>details>summary{color:black}.reference-gallery{display:none!important}.eyebrow,.muted,small,label{color:#333}}
 .weapon-description{display:block;white-space:normal;font-weight:400;font-size:.82em;margin-top:4px;color:inherit;text-align:left}.weapon-description[hidden]{display:none!important}.sim-meter{width:100%;height:10px;accent-color:var(--accent)}.sim-meter::-webkit-progress-value{background:var(--accent)}.sim-meter::-webkit-progress-bar{background:var(--bg);border-radius:5px}</style><main><header><div class="eyebrow">ASHFALL UNIVERSE / CREATION TOOL</div><h1>Mercenary Foundry</h1><div class="muted">Every company has a story.</div></header>
-<button id="random" class="primary">Randomize everything</button><nav aria-label="Foundry navigation"><button id="custom">Custom</button><button id="home">Dossier</button><button id="saved">Collection</button><button id="manage">Management</button></nav><button id="startover" class="reset">Start over</button><div id="view"></div><p id="toast" role="status" aria-live="polite"></p><footer><small>Version 1.27 • All generated companies are non-canon • No account required.</small></footer></main><script>
+<button id="random" class="primary">Randomize everything</button><nav aria-label="Foundry navigation"><button id="custom">Custom</button><button id="home">Dossier</button><button id="saved">Collection</button><button id="manage">Management</button></nav><button id="startover" class="reset">Start over</button><div id="view"></div><p id="toast" role="status" aria-live="polite"></p><footer><small>Version 1.28 • All generated companies are non-canon • No account required.</small></footer></main><script>
 // Public starter catalog. Named places and basic setting terms are from the prior canon audit; all company options are proposals.
 const YEAR=755;
 // v1.6: collection metadata is separate from generated fields.
@@ -65,13 +65,13 @@ function financeSummary(d){const f=readFinance(d.finance);return f?'COMPANY FINA
 
 
 /* Management foundation v1: local-only, optional, separate from the generated profile. */
-const SIM_SCHEMA=2,SIM_MONTHS=13,SIM_DAYS=35,SIM_MAX_YEAR=9999;
+const SIM_SCHEMA=3,SIM_MONTHS=13,SIM_DAYS=35,SIM_MAX_YEAR=9999;
 const simStatNames={morale:'Morale',reputation:'Reputation',cohesion:'Company cohesion',facility:'Facility condition',satisfaction:'Contract satisfaction'};
 const simRoadmap=[
  ['Headquarters','Core dashboard available. Facility records and development planned.'],
  ['Statistics','Creator-set baseline, bounded persistent values and recorded changes available.'],
  ['Events','Persistent non-combat narrative events with choices and recorded consequences available.'],
- ['Personnel','Named people and administrative records planned.'],
+ ['Personnel','Named character records, membership changes and dated appointments available.'],
  ['Finances','Existing crown ledger remains the single source of balances.'],
  ['Inventory','Ordinary assets, provenance and condition records planned.'],
  ['Relationships','Commercial, social and fictional faction relationships planned.'],
@@ -92,13 +92,13 @@ function validSimulationV1(v){
  let last=-1;for(let i=0;i<v.journal.length;i++){const e=v.journal[i];if(!e||e.sequence!==i||!['campaign.started','calendar.advanced','chronicle.note'].includes(e.type)||(i===0)!==(e.type==='campaign.started')||!validSimDate(e.date)||typeof e.text!=='string'||!e.text.trim()||e.text.length>600)return false;const day=simDayIndex(e.date);if(day<last)return false;last=day;}
  return last===simDayIndex(v.date);
 }
-function newSimulation(date){if(!validSimDate(date))return null;return {schemaVersion:SIM_SCHEMA,revision:0,date:{...date},stats:Object.fromEntries(Object.keys(simStatNames).map(k=>[k,null])),pendingEvent:null,journal:[{sequence:0,type:'campaign.started',date:{...date},text:'Management record established. No prior company events inferred.'}]};}
-function migrateSimulation(v){if(validSimulationV1(v))return {...v,schemaVersion:2,pendingEvent:null};return v;}
+function newSimulation(date){if(!validSimDate(date))return null;return {schemaVersion:SIM_SCHEMA,revision:0,date:{...date},stats:Object.fromEntries(Object.keys(simStatNames).map(k=>[k,null])),pendingEvent:null,personnel:null,journal:[{sequence:0,type:'campaign.started',date:{...date},text:'Management record established. No prior company events inferred.'}]};}
+function migrateSimulation(v){if(validSimulationV1(v))v={...v,schemaVersion:2,pendingEvent:null};if(validSimulationV2(v))return {...v,schemaVersion:3,personnel:null};return v;}
 function eventTemplate(id){return simEventLibrary.find(e=>e.id===id);}
 function simStatText(stats){return Object.entries(simStatNames).map(([k,l])=>l+': '+(stats[k]===null?'Not assessed':stats[k]+'/100')).join('; ');}
 function applyEventStats(stats,choice){if(!validStats(stats)||!choice)return null;const next={...stats};for(const [k,d] of Object.entries(choice.delta))next[k]=Math.max(0,Math.min(100,next[k]+d));return next;}
 function changesText(before,after){return Object.entries(simStatNames).filter(([k])=>before[k]!==after[k]).map(([k,l])=>l+' '+(after[k]-before[k]>0?'+':'')+(after[k]-before[k])).join('; ')||'No statistic change (limits reached).';}
-function validSimulation(v){if(!v||v.schemaVersion!==SIM_SCHEMA||!Number.isSafeInteger(v.revision)||v.revision<0||!validSimDate(v.date)||!validStats(v.stats,true)||!Array.isArray(v.journal)||v.journal.length!==v.revision+1)return false;
+function validSimulationV2(v){if(!v||v.schemaVersion!==2||!Number.isSafeInteger(v.revision)||v.revision<0||!validSimDate(v.date)||!validStats(v.stats,true)||!Array.isArray(v.journal)||v.journal.length!==v.revision+1)return false;
  let last=-1,pending=null,stats=null;const issued=new Set();
  for(let i=0;i<v.journal.length;i++){const e=v.journal[i];if(!e||e.sequence!==i||!['campaign.started','calendar.advanced','chronicle.note','stats.assessed','event.issued','event.resolved'].includes(e.type)||(i===0)!==(e.type==='campaign.started')||!validSimDate(e.date)||typeof e.text!=='string'||!e.text.trim()||e.text.length>600)return false;
  const day=simDayIndex(e.date);if(day<last)return false;if(e.type!=='calendar.advanced'&&i>0&&day!==last)return false;
@@ -111,15 +111,65 @@ function validSimulation(v){if(!v||v.schemaVersion!==SIM_SCHEMA||!Number.isSafeI
  if(stats&&Object.keys(simStatNames).some(k=>v.stats[k]!==stats[k]))return false;
  return true;
 }
+
+/* Phase 3: personnel is a separate proposed, event-sourced administrative register. */
+const personRoles=['Member','Administrator','Clerk','Bookkeeper','Artisan','Mechanic','Medic','Archivist','Caretaker','Interpreter','Manager','Coordinator','Other'];
+const personBackgrounds=['Not recorded','Former service member','Guild worker','Artisan','Industrial worker','Scholar','Medic','Mechanic','Former civic employee','Traveler','Family enterprise','Other'];
+const departureReasons=['Resigned','Retired','Contract concluded','Transferred','Other departure'];
+const personnelTypes=['personnel.initialized','personnel.registered','personnel.recruited','personnel.updated','personnel.appointed','personnel.departed','personnel.rejoined'];
+function personText(value,max,required=false){return typeof value==='string'&&value===value.trim()&&value.length<=max&&(!required||value.length>0);}
+function validPersonDetails(p){return !!p&&personText(p.name,80,true)&&personText(p.role,80,true)&&personText(p.background,120,true)&&personText(p.notes,400);}
+function personnelCounts(p){if(!p)return null;const existing=p.people.filter(x=>x.origin==='existing').length,active=p.people.filter(x=>x.status==='Active').length,unnamed=p.baselineCount-existing;return {baseline:p.baselineCount,unnamed,active,former:p.people.length-active,total:unnamed+active};}
+function personnelStep(roster,e){
+ const t=e.type;
+ if(t==='personnel.initialized'){if(roster!==null||!Number.isSafeInteger(e.baselineCount)||e.baselineCount<0)return undefined;return {baselineCount:e.baselineCount,people:[]};}
+ if(!roster)return undefined;
+ const old=roster.people.find(x=>x.id===e.personId);
+ if(t==='personnel.registered'||t==='personnel.recruited'){
+  if(old||e.personId!=='person-'+e.sequence||!validPersonDetails(e.details)||t==='personnel.registered'&&personnelCounts(roster).unnamed<1||t==='personnel.recruited'&&personnelCounts(roster).total>=Number.MAX_SAFE_INTEGER)return undefined;
+  const d=e.details;return {...roster,people:[...roster.people,{id:e.personId,name:d.name,role:d.role,background:d.background,notes:d.notes,appointment:'',origin:t==='personnel.registered'?'existing':'recruited',status:'Active',recordedDate:{...e.date},joinedDate:t==='personnel.recruited'?{...e.date}:null,departureDate:null,departureReason:''}]};
+ }
+ if(!old)return undefined;
+ let p;
+ if(t==='personnel.updated'){if(!validPersonDetails(e.details))return undefined;const d=e.details;p={...old,name:d.name,role:d.role,background:d.background,notes:d.notes};}
+ else if(t==='personnel.appointed'){if(old.status!=='Active'||!personText(e.appointment,80))return undefined;p={...old,appointment:e.appointment};}
+ else if(t==='personnel.departed'){if(old.status!=='Active'||!departureReasons.includes(e.reason)||!personText(e.note,200))return undefined;p={...old,status:'Former',departureDate:{...e.date},departureReason:e.reason,appointment:''};}
+ else if(t==='personnel.rejoined'){if(old.status!=='Former'||personnelCounts(roster).total>=Number.MAX_SAFE_INTEGER)return undefined;p={...old,status:'Active',joinedDate:{...e.date},departureDate:null,departureReason:'',appointment:''};}
+ else return undefined;
+ return {...roster,people:roster.people.map(x=>x.id===p.id?p:x)};
+}
+function validSimulation(v){
+ if(!v||v.schemaVersion!==SIM_SCHEMA||!Array.isArray(v.journal))return false;
+ const projected={...v,schemaVersion:2,journal:v.journal.map(e=>e&&personnelTypes.includes(e.type)?{...e,type:'chronicle.note'}:e)};
+ if(!validSimulationV2(projected))return false;
+ let roster=null;for(const e of v.journal){if(personnelTypes.includes(e.type)){roster=personnelStep(roster,e);if(roster===undefined)return false;}}
+ return stableJSON(roster)===stableJSON(v.personnel);
+}
+function personnelCommand(v,command,revision,date){
+ const e={type:command.type,sequence:revision,date:{...date}};
+ const old=v.personnel?.people.find(x=>x.id===command.personId);
+ const details=()=>{const d=command.details;if(!d||!['name','role','background','notes'].every(k=>typeof d[k]==='string'))return null;return Object.fromEntries(['name','role','background','notes'].map(k=>[k,d[k].trim()]));};
+ let text='';
+ if(e.type==='personnel.initialized'){e.baselineCount=command.baselineCount;text='Proposed personnel register established with '+e.baselineCount+' existing members. No individual joining dates inferred.';}
+ else if(['personnel.registered','personnel.recruited'].includes(e.type)){e.personId='person-'+revision;e.details=details();if(!e.details)return null;text=e.details.name+(e.type==='personnel.registered'?' recorded as an existing member.':' joined the company.')+' Role: '+e.details.role+'.';}
+ else if(e.type==='personnel.updated'){if(!old)return null;e.personId=old.id;e.details=details();if(!e.details)return null;text='Character record updated: '+old.name+(old.name!==e.details.name?' → '+e.details.name:'')+'.';}
+ else if(e.type==='personnel.appointed'){if(!old||typeof command.appointment!=='string')return null;e.personId=old.id;e.appointment=command.appointment.trim();text=old.name+(e.appointment?' appointed as '+e.appointment+'.':' released from recorded appointment.');}
+ else if(e.type==='personnel.departed'){if(!old||typeof command.note!=='string')return null;e.personId=old.id;e.reason=command.reason;e.note=command.note.trim();text=old.name+' departed: '+e.reason+'.'+(e.note?' '+e.note:'');}
+ else if(e.type==='personnel.rejoined'){if(!old)return null;e.personId=old.id;text=old.name+' rejoined the company.';}
+ else return null;
+ const roster=personnelStep(v.personnel,e);if(roster===undefined)return null;return {roster,extra:e,text};
+}
+
 function availableEvent(v){if(!validStats(v.stats)||v.pendingEvent)return null;const issued=v.journal.filter(e=>e.type==='event.issued');const last=issued.at(-1);if(last&&simDayIndex(v.date)-simDayIndex(last.date)<7)return null;const seen=new Set(issued.map(e=>e.templateId));let pool=simEventLibrary.filter(e=>!seen.has(e.id));if(!pool.length)pool=simEventLibrary.filter(e=>e.id!==last?.templateId);return [...pool].sort((a,b)=>v.stats[a.focus]-v.stats[b.focus]||simEventLibrary.indexOf(a)-simEventLibrary.indexOf(b))[0]||null;}
-function transitionSimulation(v,command){v=migrateSimulation(v);if(!validSimulation(v)||!command||command.expectedRevision!==v.revision)return null;let date={...v.date},text='',type=command.type,stats={...v.stats},pendingEvent=v.pendingEvent,extra={};const revision=v.revision+1;
+function transitionSimulation(v,command){v=migrateSimulation(v);if(!validSimulation(v)||!command||command.expectedRevision!==v.revision)return null;let date={...v.date},text='',type=command.type,stats={...v.stats},pendingEvent=v.pendingEvent,personnel=v.personnel,extra={};const revision=v.revision+1;
  if(type==='calendar.advanced'){if(![1,7,35].includes(command.days))return null;date=advanceSimDate(date,command.days);if(!date)return null;text='Calendar advanced by '+command.days+' day'+(command.days===1?'':'s')+'. No automatic transactions or outcomes.';}
  else if(type==='chronicle.note'){text=typeof command.text==='string'?command.text.trim():'';if(!text||text.length>600)return null;}
  else if(type==='stats.assessed'){if(pendingEvent||!validStats(command.stats))return null;stats=Object.fromEntries(Object.keys(simStatNames).map(k=>[k,command.stats[k]]));extra.stats={...stats};text='Creator assessment recorded. '+simStatText(stats);}
  else if(type==='event.issued'){const event=availableEvent(v);if(!event)return null;pendingEvent={id:'event-'+revision,templateId:event.id};extra={eventId:pendingEvent.id,templateId:event.id};text='Proposed event opened: '+event.title+'.';}
  else if(type==='event.resolved'){if(!pendingEvent||command.eventId!==pendingEvent.id)return null;const event=eventTemplate(pendingEvent.templateId);const choice=event?.choices.find(x=>x.id===command.choiceId);if(!choice)return null;const before={...stats};stats=applyEventStats(stats,choice);extra={eventId:pendingEvent.id,templateId:event.id,choiceId:choice.id,before,after:{...stats}};text=event.title+' — '+choice.label+'. '+choice.outcome+' '+changesText(before,stats);pendingEvent=null;}
+ else if(personnelTypes.includes(type)){const change=personnelCommand(v,command,revision,date);if(!change)return null;personnel=change.roster;extra=change.extra;text=change.text;}
  else return null;
- const next={...v,schemaVersion:SIM_SCHEMA,revision,date,stats,pendingEvent,journal:[...v.journal,{sequence:revision,type,date:{...date},text,...extra}]};return validSimulation(next)?next:null;
+ const next={...v,schemaVersion:SIM_SCHEMA,revision,date,stats,pendingEvent,personnel,journal:[...v.journal,{sequence:revision,type,date:{...date},text,...extra}]};return validSimulation(next)?next:null;
 }
 
 const canonStatuses=['Draft','Provisional','Approved','Rejected'];
@@ -625,6 +675,27 @@ function commitSimulation(companyId,expectedRevision,next){
  const previous=collection;collection=collection.map(x=>x.id===companyId?{...x,simulation:cloneJSON(next)}:x);
  if(!persist()){collection=previous;return false;}return true;
 }
+
+function personnelPanel(parent,state,entry,dispatch){
+ const d=el('details',null,parent);el('summary','Personnel register',d);el('p','Proposed fictional character and employment records. No automatic personnel generation, capability ratings, payroll or change to the approved dossier.',d,'muted');
+ if(state.personnel===null){el('p','Start with the existing company headcount. Registering an existing member names someone already counted; recruiting a new member adds one.',d,'muted');const n=el('input',null,d);n.type='number';n.min='0';n.step='1';n.value=String(entry.data.count);n.setAttribute('aria-label','Personnel baseline count');btn(d,'Initialize personnel register',()=>{const count=n.value.trim()?Number(n.value):NaN;if(!Number.isSafeInteger(count)||count<0){status('Enter a nonnegative whole-person count.');return;}dispatch({type:'personnel.initialized',baselineCount:count});});return d;}
+ const roster=state.personnel,counts=personnelCounts(roster);const grid=el('div',null,d,'grid');for(const [label,value] of [['Current simulated headcount',counts.total],['Named active members',counts.active],['Unnamed existing members',counts.unnamed],['Former members',counts.former]]){const box=el('div',null,grid,'field');el('label',label,box);el('p',value.toLocaleString(),box);}
+ el('p','Original dossier: '+entry.data.count.toLocaleString()+' personnel. Register baseline: '+counts.baseline.toLocaleString()+'. Simulated difference from dossier: '+(counts.total-entry.data.count>0?'+':'')+(counts.total-entry.data.count)+'. Changes do not rewrite the dossier.',d,'muted');
+ function detailsForm(parent,person={}){const inputs={};for(const [key,label,max,placeholder] of [['name','Character name',80,'Enter a fictional name'],['role','Professional role',80,'e.g. Clerk, Artisan, Medic'],['background','Background',120,'e.g. Guild worker'],['notes','Character notes',400,'Optional character history and personality']]){el('label',label,parent);const inp=el(key==='notes'?'textarea':'input',null,parent);inp.maxLength=max;inp.placeholder=placeholder;inp.value=person[key]??(key==='role'?'Member':key==='background'?'Not recorded':'');inp.setAttribute('aria-label',label);inputs[key]=inp;if(key==='role'||key==='background'){const pick=el('select',null,parent);pick.setAttribute('aria-label',label+' suggestions');const opt=el('option','Select a suggestion (optional)',pick);opt.value='';for(const value of key==='role'?personRoles:personBackgrounds){const o=el('option',value,pick);o.value=value;}pick.onchange=()=>{if(pick.value)inp.value=pick.value;};}}
+ return ()=>Object.fromEntries(Object.entries(inputs).map(([k,x])=>[k,x.value]));}
+ const add=el('details',null,d);el('summary','Register or recruit a character',add);const getDetails=detailsForm(add);const register=btn(add,'Register existing member',()=>dispatch({type:'personnel.registered',details:getDetails()}));register.disabled=counts.unnamed===0;btn(add,'Recruit new member',()=>dispatch({type:'personnel.recruited',details:getDetails()}));if(!counts.unnamed)el('p','All existing membership slots have been named. New recruits increase the simulated count.',add,'muted');
+ const search=el('input',null,d);search.type='search';search.placeholder='Search personnel';search.setAttribute('aria-label','Search personnel');const filter=el('select',null,d);filter.setAttribute('aria-label','Personnel status filter');for(const [value,label] of [['all','All members'],['Active','Active members'],['Former','Former members']]){const o=el('option',label,filter);o.value=value;}filter.value='all';
+ const list=el('div',null,d);let page=0;
+ function draw(){list.replaceChildren();const q=search.value.trim().toLowerCase();const matches=roster.people.filter(p=>(filter.value==='all'||p.status===filter.value)&&[p.name,p.role,p.background,p.appointment,p.notes,p.departureReason].join(' ').toLowerCase().includes(q));matches.sort((a,b)=>a.name.localeCompare(b.name)||a.id.localeCompare(b.id));const pages=Math.max(1,Math.ceil(matches.length/25));page=Math.min(page,pages-1);el('p',matches.length+' matching characters • Page '+(page+1)+' of '+pages,list,'muted');
+ for(const p of matches.slice(page*25,page*25+25)){const card=el('details',null,list);el('summary',p.name+' • '+p.status,card);el('p',p.role+' • '+p.background,card);el('p','Appointment: '+(p.appointment||'None recorded'),card);el('p','Recorded: '+simDateText(p.recordedDate),card,'muted');el('p',p.joinedDate?'Latest joining date: '+simDateText(p.joinedDate):'Existing member; original joining date unknown.',card,'muted');if(p.departureDate)el('p',p.departureReason+' • '+simDateText(p.departureDate),card,'muted');if(p.notes)el('p',p.notes,card);
+ const edit=el('details',null,card);el('summary','Edit character record',edit);const get=detailsForm(edit,p);btn(edit,'Save character record',()=>dispatch({type:'personnel.updated',personId:p.id,details:get()}));
+ if(p.status==='Active'){const appointment=el('details',null,card);el('summary','Record appointment',appointment);const title=el('input',null,appointment);title.maxLength=80;title.value=p.appointment;title.placeholder='Appointment title (blank clears)';title.setAttribute('aria-label','Appointment for '+p.name);btn(appointment,'Save appointment',()=>dispatch({type:'personnel.appointed',personId:p.id,appointment:title.value}));const depart=el('details',null,card);el('summary','Record departure',depart);const reason=el('select',null,depart);reason.setAttribute('aria-label','Departure reason');for(const r of departureReasons){const opt=el('option',r,reason);opt.value=r;}reason.value='Resigned';const note=el('input',null,depart);note.maxLength=200;note.placeholder='Optional departure note';btn(depart,'Confirm departure',()=>{if(confirm('Record departure for '+p.name+'? The character and history will be retained.'))dispatch({type:'personnel.departed',personId:p.id,reason:reason.value,note:note.value});});}
+ else btn(card,'Record return to company',()=>{if(confirm('Record '+p.name+' rejoining the company?'))dispatch({type:'personnel.rejoined',personId:p.id});});
+ const history=el('details',null,card);const records=state.journal.filter(e=>e.personId===p.id);el('summary','Personnel history ('+records.length+')',history);for(const e of records.slice().reverse()){el('label',simDateText(e.date),history);el('p',e.text,history);if(e.type==='personnel.updated')el('p','Role: '+e.details.role+' • Background: '+e.details.background,history,'muted');}}
+ if(!matches.length)el('p','No matching personnel records.',list,'muted');if(pages>1){const row=el('div',null,list,'row');const prev=btn(row,'Previous',()=>{page--;draw()});prev.disabled=page===0;const next=btn(row,'Next',()=>{page++;draw()});next.disabled=page>=pages-1;}}
+ search.oninput=()=>{page=0;draw()};filter.onchange=()=>{page=0;draw()};draw();return d;
+}
+
 function showManagement(companyId){
  if(typeof companyId==='string')managementId=companyId;else if(id&&collection.some(x=>x.id===id))managementId=id;
  const v=view('manage');el('h2','Company management',v);el('p','Optional local simulation • All events and dates are proposed story development, never automatic canon.',v,'muted');btn(v,'Collapse all',collapseAllDetails);
@@ -645,10 +716,11 @@ function showManagement(companyId){
   btn(panel,'Initialize management',()=>{const date=Object.fromEntries(Object.entries(inputs).map(([k,inp])=>[k,inp.value.trim()?Number(inp.value):NaN]));if(!validSimDate(date)||date.year<entry.data.founded){status('Use a valid Ashfall date on or after the founding year.');return;}const next=newSimulation(date);if(commitSimulation(entry.id,null,next)){status('Management initialized and saved.');showManagement(entry.id);}},'primary');
  }else if(!validSimulation(migrateSimulation(entry.simulation))){el('p','This management record uses an unsupported version or is invalid. It is preserved unchanged; export a backup. Editing is disabled.',panel,'warn');}
  else{
-  const state=migrateSimulation(entry.simulation);el('h3',simDateText(state.date),panel);if(entry.simulation.schemaVersion===1)el('p','Legacy management record: its history will be preserved when your next change is saved.',panel,'muted');el('p','Revision '+state.revision+' • Saved locally',panel,'muted');
+  const state=migrateSimulation(entry.simulation);if(state.personnel)el('p','Simulated personnel: '+personnelCounts(state.personnel).total.toLocaleString(),panel);el('h3',simDateText(state.date),panel);if(entry.simulation.schemaVersion!==SIM_SCHEMA)el('p','Legacy management record: its history will be preserved when your next change is saved.',panel,'muted');el('p','Revision '+state.revision+' • Saved locally',panel,'muted');
   const stats=el('div',null,panel,'grid');for(const [key,label] of Object.entries(simStatNames)){const box=el('div',null,stats,'field');el('label',label,box);el('p',state.stats[key]===null?'Not assessed':state.stats[key]+' / 100',box);if(state.stats[key]!==null){const meter=el('progress',null,box,'sim-meter');meter.max=100;meter.value=state.stats[key];meter.setAttribute('aria-label',label);}}
-  function dispatch(command){const next=transitionSimulation(state,{...command,expectedRevision:state.revision});if(!next){status('Management command rejected. Check the statistics, date, note or pending event.');return;}if(commitSimulation(entry.id,state.revision,next)){status('Management record saved.');showManagement(entry.id);}}
-  const assessment=el('details',null,v);el('summary','Company statistics • creator assessment',assessment);el('p','Five proposed narrative statistics, each from 0 to 100. They are not real-world capability scores. Neutral starting values are 50 unless you choose otherwise. Changes are dated in the chronicle. Resolve an open event before editing statistics.',assessment,'muted');
+  function dispatch(command){const next=transitionSimulation(state,{...command,expectedRevision:state.revision});if(!next){status('Management command rejected. Check the entered values or current record.');return;}if(commitSimulation(entry.id,state.revision,next)){status('Management record saved.');showManagement(entry.id);}}
+  personnelPanel(v,state,entry,dispatch);
+ const assessment=el('details',null,v);el('summary','Company statistics • creator assessment',assessment);el('p','Five proposed narrative statistics, each from 0 to 100. They are not real-world capability scores. Neutral starting values are 50 unless you choose otherwise. Changes are dated in the chronicle. Resolve an open event before editing statistics.',assessment,'muted');
  assessment.open=!validStats(state.stats);const inputs={};for(const [key,label] of Object.entries(simStatNames)){const row=el('div',null,assessment,'field');el('label',label,row);const inp=el('input',null,row);inp.type='number';inp.min='0';inp.max='100';inp.step='1';inp.value=String(state.stats[key]??50);inp.setAttribute('aria-label','Assess '+label);inp.disabled=!!state.pendingEvent;inputs[key]=inp;}
  const assess=btn(assessment,'Save company statistics',()=>dispatch({type:'stats.assessed',stats:Object.fromEntries(Object.entries(inputs).map(([k,x])=>[k,x.value.trim()?Number(x.value):NaN]))}));assess.disabled=!!state.pendingEvent;
  const eventBox=el('details',null,v);el('summary','Company events',eventBox);eventBox.open=!!state.pendingEvent;el('p','Fictional workplace, commercial and community events. Open one event at a time; at least seven calendar days must pass between offers. No automatic charges, combat outcomes or changes to the original dossier.',eventBox,'muted');
