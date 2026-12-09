@@ -1,0 +1,19 @@
+# Foundry refinement program
+
+Creator-approved scope. Feature baseline: v1.33. Phase 8 (shared world database) is on hold. No external hosting, accounts, synchronization or new paid services.
+
+All existing generation, saved company, management, calendar, crown ledger, JSON backup and canon safeguards must be preserved. Changes remain local-first; no additional automatic costs, combat simulation, operational planning, or automatic canon promotion. Public-facing content must not expose restricted lore.
+
+| Stage | Work | Acceptance criteria |
+|---|---|---|
+| R1 | Mobile management navigation, dark fantasy-industrial interface, optional beginner guide, lazy section rendering | Ten accessible sections; responsive navigation; same-section refresh after save; all modules reachable; preserve schema and existing records. Implemented in v1.34. |
+| R2 | Performance, comprehensive automated tests, save recovery and backups | Durable repeatable test suite; synthetic small and large company fixtures; multi-year calendar and transaction regression; corrupted/unsupported save handling; recovery without overwrite; measured loading/storage/replay behavior. |
+| R3 | Economic balancing | Reopen economy source; distinguish 740 income benchmark from proposed 755 prices; assess civilian living costs, ordinary rent, services and proposed property fit-out; retain user-entered amounts and old ledger transactions; no automatic retroactive price changes. |
+| R4 | Narrative events and character records | Expand non-combat workplace, cultural, family, commercial and community scenarios; retain stable historical event IDs and outcomes; richer optional character records; versioned migration only where necessary. |
+| R5 | Management dossier exports | Human-readable export of original dossier, proposed management developments, personnel, ordinary assets/properties, finances, agreements and dated history; preserve canon distinctions and existing JSON backups. |
+| R6 | Usability, search/filter improvements and release verification | Consistent search/filter/pagination, keyboard and touch checks, practical testing at multiple viewport sizes and with large saved registers; document remaining issues. |
+
+## R1 release notes
+v1.34 adds a responsive management directory (Overview, Calendar, Finances, Personnel, Headquarters, Properties, Agreements, Events, Statistics, Chronicle). Modules mount on first access within a render; previously opened modules remain in memory and hidden, retaining unsubmitted input during section changes. A successful management command rebuilds the current view, invalidates prior module caches, and retains the current section. Unsubmitted edits in other sections are not retained after saving or leaving the view; explicit guidance is displayed. Switching company or reentering management starts at Overview. Overview includes a collapsible six-step beginner guide. Existing dark industrial theme extended without additional artwork or external dependencies. No change to schema 7 or existing storage format. All 107 generator fields, 1,845 choices, 300 facility references and 12 event templates preserved.
+
+Verification: 5,000 generated profiles passed; mock DOM checks passed for lazy rendering, all ten modules, form retention across section switches, same-section refresh, cancelled calendar advancement, storage failure rollback, history access, metadata and dossier preservation, and reopening. An initial mock test had a local identifier collision and was corrected before commit. Mock initial overview contained 135 nodes in the test fixture; this is not a measured device speed benchmark. Physical mobile and real-browser layout checks, comprehensive persisted regression suite and large-register profiling remain outstanding. No claims of full optimization or completion of R2–R6.
