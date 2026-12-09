@@ -40,7 +40,7 @@ nav button[aria-current=page]{background:#352b24;border-color:#c9a675;box-shadow
 @media(max-width:480px){main{padding:12px}header{min-height:198px;padding:24px 16px}header h1{font-size:32px}#view>details>summary{font-size:17px}.reference-art-grid{grid-template-columns:1fr 1fr}.reference-art-grid img{max-height:250px}}
 @media print{body,section,details{background:white;color:black;box-shadow:none}h2,h3,#view>details>summary{color:black}.reference-gallery{display:none!important}.eyebrow,.muted,small,label{color:#333}}
 .weapon-description{display:block;white-space:normal;font-weight:400;font-size:.82em;margin-top:4px;color:inherit;text-align:left}.weapon-description[hidden]{display:none!important}.sim-meter{width:100%;height:10px;accent-color:var(--accent)}.sim-meter::-webkit-progress-value{background:var(--accent)}.sim-meter::-webkit-progress-bar{background:var(--bg);border-radius:5px}</style><main><header><div class="eyebrow">ASHFALL UNIVERSE / CREATION TOOL</div><h1>Mercenary Foundry</h1><div class="muted">Every company has a story.</div></header>
-<button id="random" class="primary">Randomize everything</button><nav aria-label="Foundry navigation"><button id="custom">Custom</button><button id="home">Dossier</button><button id="saved">Collection</button><button id="manage">Management</button></nav><button id="startover" class="reset">Start over</button><div id="view"></div><p id="toast" role="status" aria-live="polite"></p><footer><small>Version 1.28 • All generated companies are non-canon • No account required.</small></footer></main><script>
+<button id="random" class="primary">Randomize everything</button><nav aria-label="Foundry navigation"><button id="custom">Custom</button><button id="home">Dossier</button><button id="saved">Collection</button><button id="manage">Management</button></nav><button id="startover" class="reset">Start over</button><div id="view"></div><p id="toast" role="status" aria-live="polite"></p><footer><small>Version 1.29 • All generated companies are non-canon • No account required.</small></footer></main><script>
 // Public starter catalog. Named places and basic setting terms are from the prior canon audit; all company options are proposals.
 const YEAR=755;
 // v1.6: collection metadata is separate from generated fields.
@@ -60,23 +60,23 @@ function capitalEstimate(profile){
  const factor=Math.max(.25,1+(origin+background+sponsor-hardship+age)/100);
  return {amount:Math.min(Number.MAX_SAFE_INTEGER,Math.round((100+size*200)*wealth*factor)),origin,background,wealth,sponsor,hardship,age};
 }
-function readFinance(v){if(!v||v.version!==financeVersion||!Number.isSafeInteger(v.opening)||v.opening<0||!Array.isArray(v.entries))return null;let balance=v.opening;const entries=[];for(const x of v.entries){if(!x||!['income','expense'].includes(x.kind)||!Number.isSafeInteger(x.amount)||x.amount<1||typeof x.label!=='string')return null;balance+=(x.kind==='income'?1:-1)*x.amount;if(!Number.isSafeInteger(balance)||balance<0)return null;entries.push({kind:x.kind,label:x.label.slice(0,180),amount:x.amount});}return {version:financeVersion,opening:v.opening,entries,balance};}
+function readFinance(v){if(!v||v.version!==financeVersion||!Number.isSafeInteger(v.opening)||v.opening<0||!Array.isArray(v.entries))return null;let balance=v.opening;const entries=[];for(const x of v.entries){if(!x||!['income','expense'].includes(x.kind)||!Number.isSafeInteger(x.amount)||x.amount<1||typeof x.label!=='string')return null;balance+=(x.kind==='income'?1:-1)*x.amount;if(!Number.isSafeInteger(balance)||balance<0)return null;if(x.managementRef!==undefined&&(typeof x.managementRef!=='string'||!/^payment-[1-9][0-9]*$/.test(x.managementRef)))return null;entries.push({kind:x.kind,label:x.label.slice(0,180),amount:x.amount,...(x.managementRef!==undefined?{managementRef:x.managementRef}:{})});}return {version:financeVersion,opening:v.opening,entries,balance};}
 function financeSummary(d){const f=readFinance(d.finance);return f?'COMPANY FINANCES (PROPOSED, creator ledger)\nOpening reserves: '+f.opening.toLocaleString()+' crowns\nCurrent balance: '+f.balance.toLocaleString()+' crowns\nRecorded income: '+f.entries.filter(x=>x.kind==='income').reduce((a,x)=>a+x.amount,0).toLocaleString()+' crowns\nRecorded expenses: '+f.entries.filter(x=>x.kind==='expense').reduce((a,x)=>a+x.amount,0).toLocaleString()+' crowns':'COMPANY FINANCES (PROPOSED)\nSuggested opening cash reserves: '+capitalEstimate(d).amount.toLocaleString()+' crowns. Not yet recorded as company funds.';}
 
 
 /* Management foundation v1: local-only, optional, separate from the generated profile. */
-const SIM_SCHEMA=3,SIM_MONTHS=13,SIM_DAYS=35,SIM_MAX_YEAR=9999;
+const SIM_SCHEMA=4,SIM_MONTHS=13,SIM_DAYS=35,SIM_MAX_YEAR=9999;
 const simStatNames={morale:'Morale',reputation:'Reputation',cohesion:'Company cohesion',facility:'Facility condition',satisfaction:'Contract satisfaction'};
 const simRoadmap=[
  ['Headquarters','Core dashboard available. Facility records and development planned.'],
  ['Statistics','Creator-set baseline, bounded persistent values and recorded changes available.'],
  ['Events','Persistent non-combat narrative events with choices and recorded consequences available.'],
  ['Personnel','Named character records, membership changes and dated appointments available.'],
- ['Finances','Existing crown ledger remains the single source of balances.'],
+ ['Finances','Ordinary obligations, civilian payroll accounting and dated payments use the existing crown ledger.'],
  ['Inventory','Ordinary assets, provenance and condition records planned.'],
  ['Relationships','Commercial, social and fictional faction relationships planned.'],
  ['Contracts','Abstract narrative and administrative contracts planned.'],
- ['Calendar','Manual time progression available; events offered on request, not automatically.'],
+ ['Calendar','Manual time progression and due-date previews; no automatic charges.'],
  ['Chronicle','Dated journal and manual notes available.'],
  ['Shared world','Local collection only; future authenticated synchronization requires separate hosting.']
 ];
@@ -92,8 +92,8 @@ function validSimulationV1(v){
  let last=-1;for(let i=0;i<v.journal.length;i++){const e=v.journal[i];if(!e||e.sequence!==i||!['campaign.started','calendar.advanced','chronicle.note'].includes(e.type)||(i===0)!==(e.type==='campaign.started')||!validSimDate(e.date)||typeof e.text!=='string'||!e.text.trim()||e.text.length>600)return false;const day=simDayIndex(e.date);if(day<last)return false;last=day;}
  return last===simDayIndex(v.date);
 }
-function newSimulation(date){if(!validSimDate(date))return null;return {schemaVersion:SIM_SCHEMA,revision:0,date:{...date},stats:Object.fromEntries(Object.keys(simStatNames).map(k=>[k,null])),pendingEvent:null,personnel:null,journal:[{sequence:0,type:'campaign.started',date:{...date},text:'Management record established. No prior company events inferred.'}]};}
-function migrateSimulation(v){if(validSimulationV1(v))v={...v,schemaVersion:2,pendingEvent:null};if(validSimulationV2(v))return {...v,schemaVersion:3,personnel:null};return v;}
+function newSimulation(date){if(!validSimDate(date))return null;return {schemaVersion:SIM_SCHEMA,revision:0,date:{...date},stats:Object.fromEntries(Object.keys(simStatNames).map(k=>[k,null])),pendingEvent:null,personnel:null,economy:{obligations:[]},journal:[{sequence:0,type:'campaign.started',date:{...date},text:'Management record established. No prior company events inferred.'}]};}
+function migrateSimulation(v){if(validSimulationV1(v))v={...v,schemaVersion:2,pendingEvent:null};if(validSimulationV2(v))v={...v,schemaVersion:3,personnel:null};if(validSimulationV3(v))return {...v,schemaVersion:4,economy:{obligations:[]}};return v;}
 function eventTemplate(id){return simEventLibrary.find(e=>e.id===id);}
 function simStatText(stats){return Object.entries(simStatNames).map(([k,l])=>l+': '+(stats[k]===null?'Not assessed':stats[k]+'/100')).join('; ');}
 function applyEventStats(stats,choice){if(!validStats(stats)||!choice)return null;const next={...stats};for(const [k,d] of Object.entries(choice.delta))next[k]=Math.max(0,Math.min(100,next[k]+d));return next;}
@@ -138,8 +138,8 @@ function personnelStep(roster,e){
  else return undefined;
  return {...roster,people:roster.people.map(x=>x.id===p.id?p:x)};
 }
-function validSimulation(v){
- if(!v||v.schemaVersion!==SIM_SCHEMA||!Array.isArray(v.journal))return false;
+function validSimulationV3(v){
+ if(!v||v.schemaVersion!==3||!Array.isArray(v.journal))return false;
  const projected={...v,schemaVersion:2,journal:v.journal.map(e=>e&&personnelTypes.includes(e.type)?{...e,type:'chronicle.note'}:e)};
  if(!validSimulationV2(projected))return false;
  let roster=null;for(const e of v.journal){if(personnelTypes.includes(e.type)){roster=personnelStep(roster,e);if(roster===undefined)return false;}}
@@ -160,16 +160,57 @@ function personnelCommand(v,command,revision,date){
  const roster=personnelStep(v.personnel,e);if(roster===undefined)return null;return {roster,extra:e,text};
 }
 
+
+/* Phase 4: ordinary fictional accounting. The crown ledger remains authoritative. */
+const economyTypes=['economy.created','economy.settled','economy.closed','economy.cash'];
+const obligationKinds={'ordinary expense':'expense','civilian payroll':'expense','debt payable':'expense','receivable':'income','ordinary income':'income'};
+function positiveCrowns(n){return Number.isSafeInteger(n)&&n>0;}
+function validObligation(o,date,sequence){return !!o&&o.id==='obligation-'+sequence&&personText(o.label,100,true)&&Object.hasOwn(obligationKinds,o.category)&&o.direction===obligationKinds[o.category]&&['once','monthly'].includes(o.frequency)&&(!['debt payable','receivable'].includes(o.category)||o.frequency==='once')&&positiveCrowns(o.amount)&&o.remaining===o.amount&&o.status==='Open'&&validSimDate(o.due)&&simDayIndex(o.due)>=simDayIndex(date);}
+function economyStep(economy,e){
+ if(e.type==='economy.created'){const o=e.obligation;if(!validObligation(o,e.date,e.sequence)||economy.obligations.some(x=>x.id===o.id))return null;return {obligations:[...economy.obligations,{...o,due:{...o.due}}]};}
+ if(e.type==='economy.cash')return ['expense','income'].includes(e.direction)&&personText(e.label,100,true)&&positiveCrowns(e.amount)?economy:null;
+ const old=economy.obligations.find(o=>o.id===e.obligationId);if(!old||old.status!=='Open')return null;
+ let next;
+ if(e.type==='economy.closed'){if(!personText(e.reason,200,true))return null;next={...old,status:'Closed',closedReason:e.reason};}
+ else if(e.type==='economy.settled'){if(simDayIndex(old.due)>simDayIndex(e.date)||!positiveCrowns(e.amount)||e.amount>old.remaining||e.direction!==old.direction||e.label!==old.label||stableJSON(e.due)!==stableJSON(old.due))return null;
+ const remaining=old.remaining-e.amount;if(remaining>0)next={...old,remaining};else if(old.frequency==='monthly'){const due=advanceSimDate(old.due,35);next=due?{...old,due,remaining:old.amount}:{...old,status:'Settled',remaining:0};}else next={...old,status:'Settled',remaining:0};
+ }else return null;return {obligations:economy.obligations.map(x=>x.id===next.id?next:x)};
+}
+function validSimulation(v){if(!v||v.schemaVersion!==SIM_SCHEMA||!Array.isArray(v.journal))return false;
+ if(!validSimulationV3({...v,schemaVersion:3,journal:v.journal.map(e=>e&&economyTypes.includes(e.type)?{...e,type:'chronicle.note'}:e)}))return false;
+ let economy={obligations:[]};for(const e of v.journal){if(economyTypes.includes(e.type)){economy=economyStep(economy,e);if(!economy)return false;}}
+ return stableJSON(economy)===stableJSON(v.economy);
+}
+function economyCommand(v,command,revision,date){
+ const e={type:command.type,sequence:revision,date:{...date}};let text='';
+ if(e.type==='economy.created'){
+ if(typeof command.label!=='string'||!Object.hasOwn(obligationKinds,command.category)||!validSimDate(command.due))return null;
+ e.obligation={id:'obligation-'+revision,label:command.label.trim(),category:command.category,direction:obligationKinds[command.category],frequency:command.frequency,amount:command.amount,remaining:command.amount,status:'Open',due:{...command.due}};
+ text='Recorded '+e.obligation.category+': '+e.obligation.label+' ('+e.obligation.amount+' crowns; '+e.obligation.frequency+'). First due: '+simDateText(e.obligation.due)+'.';
+ }else if(e.type==='economy.cash'){if(typeof command.label!=='string')return null;e.direction=command.direction;e.label=command.label.trim();e.amount=command.amount;text='Recorded ordinary '+e.direction+': '+e.label+' ('+e.amount+' crowns).';}
+ else{const old=v.economy.obligations.find(x=>x.id===command.obligationId);if(!old)return null;e.obligationId=old.id;
+ if(e.type==='economy.closed'){if(typeof command.reason!=='string')return null;e.reason=command.reason.trim();text='Closed obligation: '+old.label+'. Reason: '+e.reason+'. No cash transaction.';}
+ else if(e.type==='economy.settled'){e.amount=command.amount;e.label=old.label;e.direction=old.direction;e.due={...old.due};text=(old.direction==='income'?'Received ':'Paid ')+e.amount+' crowns for '+old.label+'; scheduled date '+simDateText(old.due)+'.';}
+ else return null;}
+ const economy=economyStep(v.economy,e);return economy?{economy,extra:e,text}:null;
+}
+function paymentEntry(e){if(!e||!['economy.settled','economy.cash'].includes(e.type))return null;return {kind:e.direction,label:(e.label+' • '+simDateText(e.date)).slice(0,180),amount:e.amount,managementRef:'payment-'+e.sequence};}
+function linkedLedgerMatches(sim,finance){const expected=(sim?.journal||[]).map(paymentEntry).filter(Boolean);if(!expected.length)return !Array.isArray(finance?.entries)||!finance.entries.some(x=>x?.managementRef!==undefined);const f=readFinance(finance);return !!f&&stableJSON(f.entries.filter(x=>x.managementRef!==undefined))===stableJSON(expected);}
+function appendManagementPayment(finance,entry){const f=readFinance(finance);if(!f||!entry||!positiveCrowns(entry.amount)||f.entries.some(x=>x.managementRef===entry.managementRef))return null;const result={version:financeVersion,opening:f.opening,entries:[...f.entries,entry]};return readFinance(result)?result:null;}
+function duePeriods(o,date){if(o.status!=='Open'||simDayIndex(o.due)>simDayIndex(date))return 0;return o.frequency==='monthly'?1+Math.floor((simDayIndex(date)-simDayIndex(o.due))/35):1;}
+function dueCrowns(o,date){const periods=duePeriods(o,date);return periods?BigInt(o.remaining)+BigInt(periods-1)*BigInt(o.amount):0n;}
+
 function availableEvent(v){if(!validStats(v.stats)||v.pendingEvent)return null;const issued=v.journal.filter(e=>e.type==='event.issued');const last=issued.at(-1);if(last&&simDayIndex(v.date)-simDayIndex(last.date)<7)return null;const seen=new Set(issued.map(e=>e.templateId));let pool=simEventLibrary.filter(e=>!seen.has(e.id));if(!pool.length)pool=simEventLibrary.filter(e=>e.id!==last?.templateId);return [...pool].sort((a,b)=>v.stats[a.focus]-v.stats[b.focus]||simEventLibrary.indexOf(a)-simEventLibrary.indexOf(b))[0]||null;}
-function transitionSimulation(v,command){v=migrateSimulation(v);if(!validSimulation(v)||!command||command.expectedRevision!==v.revision)return null;let date={...v.date},text='',type=command.type,stats={...v.stats},pendingEvent=v.pendingEvent,personnel=v.personnel,extra={};const revision=v.revision+1;
+function transitionSimulation(v,command){v=migrateSimulation(v);if(!validSimulation(v)||!command||command.expectedRevision!==v.revision)return null;let date={...v.date},text='',type=command.type,stats={...v.stats},pendingEvent=v.pendingEvent,personnel=v.personnel,economy=v.economy,extra={};const revision=v.revision+1;
  if(type==='calendar.advanced'){if(![1,7,35].includes(command.days))return null;date=advanceSimDate(date,command.days);if(!date)return null;text='Calendar advanced by '+command.days+' day'+(command.days===1?'':'s')+'. No automatic transactions or outcomes.';}
  else if(type==='chronicle.note'){text=typeof command.text==='string'?command.text.trim():'';if(!text||text.length>600)return null;}
  else if(type==='stats.assessed'){if(pendingEvent||!validStats(command.stats))return null;stats=Object.fromEntries(Object.keys(simStatNames).map(k=>[k,command.stats[k]]));extra.stats={...stats};text='Creator assessment recorded. '+simStatText(stats);}
  else if(type==='event.issued'){const event=availableEvent(v);if(!event)return null;pendingEvent={id:'event-'+revision,templateId:event.id};extra={eventId:pendingEvent.id,templateId:event.id};text='Proposed event opened: '+event.title+'.';}
  else if(type==='event.resolved'){if(!pendingEvent||command.eventId!==pendingEvent.id)return null;const event=eventTemplate(pendingEvent.templateId);const choice=event?.choices.find(x=>x.id===command.choiceId);if(!choice)return null;const before={...stats};stats=applyEventStats(stats,choice);extra={eventId:pendingEvent.id,templateId:event.id,choiceId:choice.id,before,after:{...stats}};text=event.title+' — '+choice.label+'. '+choice.outcome+' '+changesText(before,stats);pendingEvent=null;}
  else if(personnelTypes.includes(type)){const change=personnelCommand(v,command,revision,date);if(!change)return null;personnel=change.roster;extra=change.extra;text=change.text;}
+ else if(economyTypes.includes(type)){const change=economyCommand(v,command,revision,date);if(!change)return null;economy=change.economy;extra=change.extra;text=change.text;}
  else return null;
- const next={...v,schemaVersion:SIM_SCHEMA,revision,date,stats,pendingEvent,personnel,journal:[...v.journal,{sequence:revision,type,date:{...date},text,...extra}]};return validSimulation(next)?next:null;
+ const next={...v,schemaVersion:SIM_SCHEMA,revision,date,stats,pendingEvent,personnel,economy,journal:[...v.journal,{sequence:revision,type,date:{...date},text,...extra}]};return validSimulation(next)?next:null;
 }
 
 const canonStatuses=['Draft','Provisional','Approved','Rejected'];
@@ -183,7 +224,7 @@ function cleanMeta(x){x=x&&typeof x==='object'?x:{};const date=v=>typeof v==='st
 function newId(){return Date.now().toString(36)+'-'+Math.random().toString(36).slice(2);}
 function normalizeEntry(x){if(!x||typeof x.data?.name!=='string'||!x.data.name.trim()||!Number.isSafeInteger(Number(x.data.count))||Number(x.data.count)<2||!Number.isInteger(Number(x.data.founded))||Number(x.data.founded)<1||Number(x.data.founded)>YEAR||!validProfileTypes(x.data))return null;return {...x,id:typeof x.id==='string'&&x.id?x.id:newId(),data:{...Object.fromEntries(runeKeys.map(k=>[k,['None recorded']])),...x.data,count:Number(x.data.count),founded:Number(x.data.founded)},art:Array.isArray(x.art)?x.art:[],artPrefs:x.artPrefs&&typeof x.artPrefs==='object'?x.artPrefs:{},meta:cleanMeta(x.meta)};}
 function importEntries(raw,current){const list=Array.isArray(raw)?raw:Array.isArray(raw?.companies)?raw.companies:raw?.data?[raw]:[];let entries=[...current],added=0,skipped=0,invalid=0;for(const x of list){const e=normalizeEntry(x);if(!e){invalid++;continue;}const match=entries.find(y=>y.id===e.id);if(match&&stableJSON(match)===stableJSON(e)){skipped++;continue;}if(match)e.id=newId();entries.unshift(e);added++;}return {entries,added,skipped,invalid};}
-function duplicateEntry(entry){const now=new Date().toISOString();const {simulation:_simulation,...profile}=cloneJSON(entry);return {...profile,id:newId(),data:{...cloneJSON(entry.data),name:entry.data.name+' (Alternate)'},meta:{...cleanMeta(entry.meta),status:'Draft',favorite:false,createdAt:now,updatedAt:now,parentId:entry.id}};}
+function duplicateEntry(entry){const now=new Date().toISOString();const {simulation:_simulation,...profile}=cloneJSON(entry);if(Array.isArray(profile.data.finance?.entries))profile.data.finance.entries=profile.data.finance.entries.map(({managementRef,...x})=>x);return {...profile,id:newId(),data:{...profile.data,name:entry.data.name+' (Alternate)'},meta:{...cleanMeta(entry.meta),status:'Draft',favorite:false,createdAt:now,updatedAt:now,parentId:entry.id}};}
 function filteredEntries(entries,q={}){const query=(q.search||'').trim().toLowerCase();const get=(e,k)=>Array.isArray(e.data[k])?e.data[k]:[e.data[k]];let out=entries.filter(e=>{let m=cleanMeta(e.meta);return (!query||[e.data.name,e.data.motto,e.data.region,e.data.house,...get(e,'specialty'),...get(e,'species'),...m.tags,m.notes,m.folder].filter(Boolean).join(' ').toLowerCase().includes(query))&&(!q.status||m.status===q.status)&&(!q.favorite||m.favorite)&&['specialty','species','house'].every(k=>!q[k]||get(e,k).includes(q[k]));});const cmp=(a,b)=>String(a??'').localeCompare(String(b??''));const sorts={name:(a,b)=>cmp(a.data.name,b.data.name),size:(a,b)=>Number(b.data.count)-Number(a.data.count),founding:(a,b)=>Number(a.data.founded)-Number(b.data.founded),region:(a,b)=>cmp(a.data.region,b.data.region)||cmp(a.data.name,b.data.name),modified:(a,b)=>cmp(cleanMeta(b.meta).updatedAt,cleanMeta(a.meta).updatedAt)};return out.sort(sorts[q.sort]||sorts.modified);}
 function collectionBackup(entries){return {format:'ashfall-foundry-collection',version:3,exportedAt:new Date().toISOString(),companies:entries};}
 function filenameSafe(name){return String(name).replace(/[^a-zA-Z0-9 _-]/g,'').trim().replace(/\s+/g,'-').slice(0,90)||'company';}
@@ -604,7 +645,7 @@ try{const raw=localStorage.getItem('ashfall-foundry-v04');const stored=JSON.pars
 function persist(){if(storageReadIssue){status('Original saved data requires recovery. Export the original backup before replacing storage.');return false}try{localStorage.setItem('ashfall-foundry-v04',JSON.stringify(collection));return true}catch{status('Storage unavailable or full. Export your collection.');return false}}
 function download(name,data,type='application/json'){let a=el('a',null,document.body);a.href=URL.createObjectURL(new Blob([data],{type}));a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),1000);a.remove()}
 async function copy(t){try{await navigator.clipboard.writeText(t);status('Copied.')}catch{let a=el('textarea',null,$('view'));a.value=t;a.select();status('Select and copy the text.')}}
-function save(){if(!c)return false;if(storageReadIssue){status('Open Collection to recover original storage before saving.');return false;}const before=collection,previousId=id;const old=collection.find(x=>x.id===id);id=id||newId();let m=cleanMeta(old?.meta),now=new Date().toISOString();if(!old)m.createdAt=now;if(old&&m.status==='Approved'&&stableJSON(old.data)!==stableJSON(c))m.status='Draft';m.updatedAt=now;collection=[{...old,id,data:cloneJSON(c),art:cloneJSON(art),artPrefs:{...artPrefs},meta:m},...collection.filter(x=>x.id!==id)];if(persist()){status('Saved company.');return true}collection=before;id=previousId;return false;}
+function save(){if(!c)return false;if(storageReadIssue){status('Open Collection to recover original storage before saving.');return false;}const before=collection,previousId=id;const old=collection.find(x=>x.id===id);if(old?.simulation&&!linkedLedgerMatches(old.simulation,c.finance)){status('The dossier ledger conflicts with recorded management payments. Reopen the saved dossier before saving.');return false;}id=id||newId();let m=cleanMeta(old?.meta),now=new Date().toISOString();if(!old)m.createdAt=now;if(old&&m.status==='Approved'&&stableJSON(old.data)!==stableJSON(c))m.status='Draft';m.updatedAt=now;collection=[{...old,id,data:cloneJSON(c),art:cloneJSON(art),artPrefs:{...artPrefs},meta:m},...collection.filter(x=>x.id!==id)];if(persist()){status('Saved company.');return true}collection=before;id=previousId;return false;}
 function openEntry(x){c=completeProfile(x.data)?cloneJSON(x.data):{...x.data,...generate(x.data)};id=x.id;locks.clear();expanded.clear();clearArt();art=cloneJSON(x.art||[]);artPrefs={...artPrefs,...x.artPrefs};render();}
 function saveEntryMeta(x,changes){const old=x.meta;x.meta=cleanMeta({...x.meta,...changes,updatedAt:new Date().toISOString()});if(persist())return true;x.meta=old;return false;}
 function exportEntryText(x){const d=x.data;const text=Object.keys(fields).every(k=>has(d[k]))?dossier(d):storedDossier(d);download(filenameSafe(d.name)+'.txt',metaSummary(x.meta)+'\n\n'+text,'text/plain;charset=utf-8');}
@@ -662,7 +703,7 @@ function financePanel(parent){
   function post(kind,label,amount){const current=readFinance(c.finance);if(!current||!Number.isSafeInteger(amount)||amount<1||(kind==='expense'&&amount>current.balance)||(kind==='income'&&!Number.isSafeInteger(current.balance+amount))){status('Invalid amount or insufficient crowns.');return;}c.finance={version:financeVersion,opening:current.opening,entries:[...current.entries,{kind,label,amount}]};draw();status('Transaction recorded. Save the company to retain changes.');}
   const shop=el('details',null,body);el('summary','Ordinary goods and services • proposed prices',shop);const search=el('input',null,shop);search.type='search';search.placeholder='Search ordinary goods and services';const list=el('div',null,shop);function drawPrices(){list.replaceChildren();const q=search.value.trim().toLowerCase(),cats=new Map();for(const [category,name,price,unit] of crownPrices){if(q&&!(category+' '+name).toLowerCase().includes(q))continue;if(!cats.has(category)){const folder=el('details',null,list);folder.open=!!q;el('summary',category,folder);cats.set(category,folder);}const row=el('div',null,cats.get(category),'field');el('p',name+' • '+fmtMoney(price)+' / '+unit,row);const qty=el('input',null,row);qty.type='number';qty.min='1';qty.step='1';qty.value='1';qty.setAttribute('aria-label','Quantity for '+name);btn(row,'Record purchase',()=>{const n=Number(qty.value);if(!Number.isSafeInteger(n)||n<1){status('Enter a positive whole quantity.');return;}post('expense',name+' × '+n,price*n);});}if(!cats.size)el('p','No matching ordinary goods.',list,'muted');}search.oninput=drawPrices;drawPrices();
   const journal=el('details',null,body);el('summary','Record income / general expense',journal);let kind='expense';select(journal,['expense','income'],kind,v=>kind=v);const note=el('input',null,journal);note.placeholder='Accounting description';note.maxLength=180;const a=el('input',null,journal);a.type='number';a.min='1';a.step='1';a.placeholder='Crowns';btn(journal,'Record transaction',()=>{if(!note.value.trim()){status('Enter an accounting description.');return;}post(kind,note.value.trim().slice(0,180),Number(a.value));});
-  const history=el('details',null,body);el('summary','Transaction history ('+f.entries.length+')',history);for(const x of f.entries.slice().reverse())el('p',(x.kind==='income'?'+':'−')+fmtMoney(x.amount)+' • '+x.label,history);if(!f.entries.length)el('p','No recorded transactions.',history,'muted');btn(history,'Undo last transaction',()=>{if(!f.entries.length)return;if(!confirm('Undo the last recorded transaction?'))return;c.finance={version:financeVersion,opening:f.opening,entries:f.entries.slice(0,-1)};draw();status('Last transaction removed. Save changes to retain them.');});
+  const history=el('details',null,body);el('summary','Transaction history ('+f.entries.length+')',history);for(const x of f.entries.slice().reverse())el('p',(x.kind==='income'?'+':'−')+fmtMoney(x.amount)+' • '+x.label,history);if(!f.entries.length)el('p','No recorded transactions.',history,'muted');btn(history,'Undo last transaction',()=>{if(!f.entries.length)return;if(f.entries.at(-1).managementRef){status('This payment is linked to the management chronicle and cannot be undone here. Record an explicit correction instead.');return;}if(!confirm('Undo the last recorded transaction?'))return;c.finance={version:financeVersion,opening:f.opening,entries:f.entries.slice(0,-1)};draw();status('Last transaction removed. Save changes to retain them.');});
   el('p','Changing founding details later does not reset the ledger. Save your company after recording transactions.',body,'muted');
  }draw();return d;
 }
@@ -672,8 +713,9 @@ function commitSimulation(companyId,expectedRevision,next){
  if(!entry||!validSimulation(next)){status('Management record is missing or invalid.');return false;}
  if(expectedRevision===null?entry.simulation!==undefined:!validSimulation(migrateSimulation(entry.simulation))||entry.simulation.revision!==expectedRevision){status('Management record changed. Reopen the company before continuing.');return false;}
  if(next.revision!==(expectedRevision===null?0:expectedRevision+1)){status('Invalid management revision.');return false;}
- const previous=collection;collection=collection.map(x=>x.id===companyId?{...x,simulation:cloneJSON(next)}:x);
- if(!persist()){collection=previous;return false;}return true;
+ const oldSim=entry.simulation;if(oldSim&&!linkedLedgerMatches(oldSim,entry.data.finance)){status('The existing linked crown ledger is inconsistent. Export a backup before making changes.');return false;}const payment=paymentEntry(next.journal.at(-1));let data=entry.data;if(payment){if(c&&id===companyId&&stableJSON(c.finance)!==stableJSON(entry.data.finance)){status('Save or reopen your dossier ledger before recording this payment.');return false;}const finance=appendManagementPayment(entry.data.finance,payment);if(!finance){status('Establish a valid crown ledger or check available crowns before recording payment.');return false;}data={...data,finance};}if(!linkedLedgerMatches(next,data.finance)){status('Payment and chronicle do not match.');return false;}
+ const previous=collection;collection=collection.map(x=>x.id===companyId?{...x,data,simulation:cloneJSON(next)}:x);
+ if(!persist()){collection=previous;return false;}if(payment&&c&&id===companyId)c.finance=cloneJSON(data.finance);return true;
 }
 
 function personnelPanel(parent,state,entry,dispatch){
@@ -694,6 +736,34 @@ function personnelPanel(parent,state,entry,dispatch){
  const history=el('details',null,card);const records=state.journal.filter(e=>e.personId===p.id);el('summary','Personnel history ('+records.length+')',history);for(const e of records.slice().reverse()){el('label',simDateText(e.date),history);el('p',e.text,history);if(e.type==='personnel.updated')el('p','Role: '+e.details.role+' • Background: '+e.details.background,history,'muted');}}
  if(!matches.length)el('p','No matching personnel records.',list,'muted');if(pages>1){const row=el('div',null,list,'row');const prev=btn(row,'Previous',()=>{page--;draw()});prev.disabled=page===0;const next=btn(row,'Next',()=>{page++;draw()});next.disabled=page>=pages-1;}}
  search.oninput=()=>{page=0;draw()};filter.onchange=()=>{page=0;draw()};draw();return d;
+}
+
+
+function economyPanel(parent,state,entry,dispatch){
+ const d=el('details',null,parent);el('summary','Finances • obligations and payments',d);el('p','Proposed fictional accounting. The existing crown ledger is authoritative. Civilian payroll is a manually entered aggregate amount; no automatic staffing budgets or charges.',d,'muted');
+ const f=readFinance(entry.data.finance),consistent=linkedLedgerMatches(state,entry.data.finance),canPost=!!f&&consistent;
+ if(!consistent){el('p','Linked ledger inconsistency: financial changes disabled; export a backup.',d,'warn');return d;}
+ el('p','Available: '+(f?f.balance.toLocaleString()+' crowns':'Establish and save the dossier crown ledger first.'),d);
+ const obligations=state.economy.obligations,open=obligations.filter(o=>o.status==='Open');let payable=0n,receivable=0n;
+ for(const o of open){const total=dueCrowns(o,state.date);if(o.direction==='expense')payable+=total;else receivable+=total;}
+ const metrics=el('div',null,d,'grid');for(const [label,value] of [['Due and overdue payables',payable],['Due and overdue receivables',receivable]]){const cell=el('div',null,metrics,'field');el('label',label,cell);el('p',value.toLocaleString()+' crowns',cell);}
+ el('p','Amounts include missed monthly periods. Record each scheduled payment separately; partial payments leave the remainder due.',d,'muted');
+ function input(parent,label,type,value=''){el('label',label,parent);const x=el('input',null,parent);x.type=type;x.value=String(value);x.setAttribute('aria-label',label);if(type==='number'){x.step='1';x.min='1';}return x;}
+ function choice(parent,label,values,initial){el('label',label,parent);const box=el('select',null,parent);box.setAttribute('aria-label',label);for(const [value,title] of values){const o=el('option',title,box);o.value=value;}box.value=initial;return box;}
+ const form=el('details',null,d);el('summary','Create financial obligation',form);
+ const label=input(form,'Obligation description','text');label.maxLength=100;
+ const category=choice(form,'Obligation category',Object.keys(obligationKinds).map(k=>[k,k]),'ordinary expense');
+ const frequency=choice(form,'Obligation frequency',[['once','One-time'],['monthly','Every 35 days']],'once');category.onchange=()=>{frequency.disabled=['debt payable','receivable'].includes(category.value);if(frequency.disabled)frequency.value='once';};
+ const amount=input(form,'Amount per due period (crowns)','number');const dates=el('div',null,form,'grid');const year=input(dates,'Due year','number',state.date.year),month=input(dates,'Due month','number',state.date.month),day=input(dates,'Due day','number',state.date.day);year.max=String(SIM_MAX_YEAR);month.max='13';day.max='35';
+ btn(form,'Create obligation',()=>dispatch({type:'economy.created',label:label.value,category:category.value,frequency:frequency.value,amount:Number(amount.value),due:{year:Number(year.value),month:Number(month.value),day:Number(day.value)}}));
+ const cash=el('details',null,d);el('summary','Record ordinary income or expense',cash);const direction=choice(cash,'Cash transaction direction',[['income','Income'],['expense','Expense']],'income');const cashLabel=input(cash,'Cash transaction description','text');cashLabel.maxLength=100;const cashAmount=input(cash,'Cash transaction crowns','number');
+ const post=btn(cash,'Record dated cash transaction',()=>{if(confirm('Record this ordinary fictional accounting transaction in the crown ledger?'))dispatch({type:'economy.cash',direction:direction.value,label:cashLabel.value,amount:Number(cashAmount.value)});});post.disabled=!canPost;
+ const listing=el('details',null,d);el('summary','Open obligations ('+open.length+')',listing);listing.open=!!open.length;if(!open.length)el('p','No open obligations.',listing,'muted');
+ for(const o of [...open].sort((a,b)=>simDayIndex(a.due)-simDayIndex(b.due)||a.id.localeCompare(b.id))){const card=el('details',null,listing);el('summary',o.label+' • '+(duePeriods(o,state.date)?'Due':'Upcoming'),card);el('p',o.category+' • '+o.frequency+' • '+o.direction,card);el('p','Next scheduled date: '+simDateText(o.due),card);el('p','Remaining this period: '+o.remaining.toLocaleString()+' crowns',card);const due=duePeriods(o,state.date);if(due)el('p',due+' due period'+(due===1?'':'s')+' • '+dueCrowns(o,state.date).toLocaleString()+' crowns outstanding',card,'warn');
+ const pay=input(card,'Payment amount for '+o.label,'number',o.remaining);pay.max=String(o.remaining);const settle=btn(card,o.direction==='income'?'Record receipt':'Record payment',()=>{if(confirm('Record '+pay.value+' crowns against '+o.label+' in the existing ledger?'))dispatch({type:'economy.settled',obligationId:o.id,amount:Number(pay.value)});});settle.disabled=!canPost||!due;
+ const close=input(card,'Closure reason for '+o.label,'text');close.maxLength=200;btn(card,'Close obligation without payment',()=>{if(confirm('Close this obligation without moving crowns? Prior payments remain in the ledger.'))dispatch({type:'economy.closed',obligationId:o.id,reason:close.value});});}
+ const archive=el('details',null,d);const closed=obligations.filter(o=>o.status!=='Open');el('summary','Closed and settled obligations ('+closed.length+')',archive);for(const o of closed.slice().reverse())el('p',o.label+' • '+o.status+(o.closedReason?' • '+o.closedReason:''),archive);
+ const history=el('details',null,d);const records=state.journal.filter(e=>['economy.settled','economy.cash'].includes(e.type));el('summary','Dated payment records ('+records.length+')',history);for(const e of records.slice().reverse().slice(0,50)){el('label',simDateText(e.date),history);el('p',e.text,history);}if(records.length>50)el('p','Latest 50 shown. All records retained in JSON export.',history,'muted');return d;
 }
 
 function showManagement(companyId){
@@ -719,7 +789,8 @@ function showManagement(companyId){
   const state=migrateSimulation(entry.simulation);if(state.personnel)el('p','Simulated personnel: '+personnelCounts(state.personnel).total.toLocaleString(),panel);el('h3',simDateText(state.date),panel);if(entry.simulation.schemaVersion!==SIM_SCHEMA)el('p','Legacy management record: its history will be preserved when your next change is saved.',panel,'muted');el('p','Revision '+state.revision+' • Saved locally',panel,'muted');
   const stats=el('div',null,panel,'grid');for(const [key,label] of Object.entries(simStatNames)){const box=el('div',null,stats,'field');el('label',label,box);el('p',state.stats[key]===null?'Not assessed':state.stats[key]+' / 100',box);if(state.stats[key]!==null){const meter=el('progress',null,box,'sim-meter');meter.max=100;meter.value=state.stats[key];meter.setAttribute('aria-label',label);}}
   function dispatch(command){const next=transitionSimulation(state,{...command,expectedRevision:state.revision});if(!next){status('Management command rejected. Check the entered values or current record.');return;}if(commitSimulation(entry.id,state.revision,next)){status('Management record saved.');showManagement(entry.id);}}
-  personnelPanel(v,state,entry,dispatch);
+  economyPanel(v,state,entry,dispatch);
+ personnelPanel(v,state,entry,dispatch);
  const assessment=el('details',null,v);el('summary','Company statistics • creator assessment',assessment);el('p','Five proposed narrative statistics, each from 0 to 100. They are not real-world capability scores. Neutral starting values are 50 unless you choose otherwise. Changes are dated in the chronicle. Resolve an open event before editing statistics.',assessment,'muted');
  assessment.open=!validStats(state.stats);const inputs={};for(const [key,label] of Object.entries(simStatNames)){const row=el('div',null,assessment,'field');el('label',label,row);const inp=el('input',null,row);inp.type='number';inp.min='0';inp.max='100';inp.step='1';inp.value=String(state.stats[key]??50);inp.setAttribute('aria-label','Assess '+label);inp.disabled=!!state.pendingEvent;inputs[key]=inp;}
  const assess=btn(assessment,'Save company statistics',()=>dispatch({type:'stats.assessed',stats:Object.fromEntries(Object.entries(inputs).map(([k,x])=>[k,x.value.trim()?Number(x.value):NaN]))}));assess.disabled=!!state.pendingEvent;
@@ -728,7 +799,7 @@ function showManagement(companyId){
  else if(!validStats(state.stats))el('p','Assess all five statistics before opening an event.',eventBox,'muted');
  else{const available=availableEvent(state);const open=btn(eventBox,'Open next narrative event',()=>dispatch({type:'event.issued'}));open.disabled=!available;if(!available)el('p','Advance the calendar to allow another event offer.',eventBox,'muted');}
  const resolved=state.journal.filter(x=>x.type==='event.resolved');el('p',resolved.length+' resolved events • '+simEventLibrary.length+' narrative templates',eventBox,'muted');
- const calendar=el('details',null,v);el('summary','Calendar • '+simDateText(state.date),calendar);el('p','13 months of 35 days. Time only advances when requested. No automatic wages or outcomes. Event offers are requested manually.',calendar,'muted');const buttons=el('div',null,calendar,'row');for(const [days,label] of [[1,'Advance 1 day'],[7,'Advance 7 days'],[35,'Advance 1 month']])btn(buttons,label,()=>dispatch({type:'calendar.advanced',days}));
+ const calendar=el('details',null,v);el('summary','Calendar • '+simDateText(state.date),calendar);el('p','13 months of 35 days. Time only advances when requested. Obligations become due as time advances; no automatic payments or outcomes. Event offers are requested manually.',calendar,'muted');const buttons=el('div',null,calendar,'row');for(const [days,label] of [[1,'Advance 1 day'],[7,'Advance 7 days'],[35,'Advance 1 month']])btn(buttons,label,()=>dispatch({type:'calendar.advanced',days}));
   const journal=el('details',null,v);el('summary','Chronicle ('+state.journal.length+')',journal);const note=el('textarea',null,journal);note.maxLength=600;note.placeholder='Record a fictional company development';note.setAttribute('aria-label','Chronicle note');btn(journal,'Add chronicle note',()=>dispatch({type:'chronicle.note',text:note.value}));for(const e of state.journal.slice().reverse().slice(0,50)){const item=el('div',null,journal,'field');el('label',simDateText(e.date),item);el('p',e.text,item);}if(state.journal.length>50)el('p','Showing the latest 50 entries. The complete journal is retained in JSON exports.',journal,'muted');
  }
  const roadmap=el('details',null,v);el('summary','Management development roadmap',roadmap);for(const [name,description] of simRoadmap){const item=el('div',null,roadmap,'field');el('label',name,item);el('p',description,item);}
