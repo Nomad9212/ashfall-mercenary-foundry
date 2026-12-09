@@ -39,8 +39,24 @@ nav button[aria-current=page]{background:#352b24;border-color:#c9a675;box-shadow
 #view .reference-gallery:empty{display:none}
 @media(max-width:480px){main{padding:12px}header{min-height:198px;padding:24px 16px}header h1{font-size:32px}#view>details>summary{font-size:17px}.reference-art-grid{grid-template-columns:1fr 1fr}.reference-art-grid img{max-height:250px}}
 @media print{body,section,details{background:white;color:black;box-shadow:none}h2,h3,#view>details>summary{color:black}.reference-gallery{display:none!important}.eyebrow,.muted,small,label{color:#333}}
-.weapon-description{display:block;white-space:normal;font-weight:400;font-size:.82em;margin-top:4px;color:inherit;text-align:left}.weapon-description[hidden]{display:none!important}.sim-meter{width:100%;height:10px;accent-color:var(--accent)}.sim-meter::-webkit-progress-value{background:var(--accent)}.sim-meter::-webkit-progress-bar{background:var(--bg);border-radius:5px}.world-calendar-grid{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:4px;margin:8px 0}.world-calendar-grid button{min-width:0;padding:8px 2px;font-size:.8rem}.world-calendar-grid button.primary{outline:2px solid var(--accent)}@media(max-width:400px){.world-calendar-grid button{padding:7px 1px;font-size:.75rem}}</style><main><header><div class="eyebrow">ASHFALL UNIVERSE / CREATION TOOL</div><h1>Mercenary Foundry</h1><div class="muted">Every company has a story.</div></header>
-<button id="random" class="primary">Randomize everything</button><nav aria-label="Foundry navigation"><button id="custom">Custom</button><button id="home">Dossier</button><button id="saved">Collection</button><button id="manage">Management</button></nav><button id="startover" class="reset">Start over</button><div id="view"></div><p id="toast" role="status" aria-live="polite"></p><footer><small>Version 1.33 • All generated companies are non-canon • No account required.</small></footer></main><script>
+.weapon-description{display:block;white-space:normal;font-weight:400;font-size:.82em;margin-top:4px;color:inherit;text-align:left}.weapon-description[hidden]{display:none!important}.sim-meter{width:100%;height:10px;accent-color:var(--accent)}.sim-meter::-webkit-progress-value{background:var(--accent)}.sim-meter::-webkit-progress-bar{background:var(--bg);border-radius:5px}.world-calendar-grid{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:4px;margin:8px 0}.world-calendar-grid button{min-width:0;padding:8px 2px;font-size:.8rem}.world-calendar-grid button.primary{outline:2px solid var(--accent)}@media(max-width:400px){.world-calendar-grid button{padding:7px 1px;font-size:.75rem}}
+/* v1.34: compact dark industrial management directory; no new art dependencies. */
+.management-workspace{border-top:2px solid var(--accent);padding:14px}
+.management-menu{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:7px;margin:12px 0 18px}
+.management-menu button{min-width:0;min-height:48px;padding:8px 4px;font-size:13px;overflow-wrap:anywhere;background:linear-gradient(180deg,#2c2b2e,#191a1e)}
+.management-menu button[aria-pressed=true]{color:#f6e2bf;border-color:var(--accent);background:linear-gradient(180deg,#493a2e,#2b2522);box-shadow:inset 0 -2px var(--accent)}
+.management-heading{font-family:Georgia,serif;font-size:25px;scroll-margin-top:12px;margin:10px 0 4px}
+.management-content,.management-module{min-width:0;overflow-wrap:anywhere}
+.management-module>details,.management-module>section{box-shadow:none;margin:8px 0}
+.management-module .grid{grid-template-columns:repeat(auto-fit,minmax(min(100%,190px),1fr))}
+.management-module .field button{max-width:100%;overflow-wrap:anywhere}
+.management-module h4{color:var(--accent);margin:12px 0 2px}
+.management-module p{margin:5px 0 9px}
+@media(max-width:600px){.management-menu{grid-template-columns:repeat(3,minmax(0,1fr))}.management-workspace{padding:10px}.management-module>details,.management-module>section{padding:10px}.management-heading{font-size:22px}}
+@media(max-width:360px){.management-menu{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media print{.management-menu{display:none!important}.management-workspace{box-shadow:none}}
+</style><main><header><div class="eyebrow">ASHFALL UNIVERSE / CREATION TOOL</div><h1>Mercenary Foundry</h1><div class="muted">Every company has a story.</div></header>
+<button id="random" class="primary">Randomize everything</button><nav aria-label="Foundry navigation"><button id="custom">Custom</button><button id="home">Dossier</button><button id="saved">Collection</button><button id="manage">Management</button></nav><button id="startover" class="reset">Start over</button><div id="view"></div><p id="toast" role="status" aria-live="polite"></p><footer><small>Version 1.34 • All generated companies are non-canon • No account required.</small></footer></main><script>
 // Public starter catalog. Named places and basic setting terms are from the prior canon audit; all company options are proposals.
 const YEAR=755;
 // v1.6: collection metadata is separate from generated fields.
@@ -795,7 +811,7 @@ function artPrompt(c,type,style,notes=''){return `Create fictional Ashfall artwo
 </script><script>
 const $=x=>document.getElementById(x),el=(tag,t,p,cls)=>{let e=document.createElement(tag);if(t!=null)e.textContent=t;if(cls)e.className=cls;if(p)p.append(e);return e},btn=(p,t,fn,cls)=>{let b=el('button',t,p,cls);b.type='button';b.onclick=fn;return b},status=t=>$('toast').textContent=t;
 let c=null,draft={},locks=new Set(),collection=[],expanded=new Set(),id=null,art=[],artPrefs={type:artworkTypes[0],style:artStyles[0],notes:''},tab='custom';
-let storageReadIssue=false,rawLegacyBackup=null,managementId=null;
+let storageReadIssue=false,rawLegacyBackup=null,managementId=null,managementSection='Overview';
 try{const raw=localStorage.getItem('ashfall-foundry-v04');const stored=JSON.parse(raw||'[]');if(!Array.isArray(stored))throw Error('Unexpected storage format');collection=stored.map(normalizeEntry).filter(Boolean);if(collection.length!==stored.length){storageReadIssue=true;rawLegacyBackup=raw;}}catch{storageReadIssue=true;try{rawLegacyBackup=localStorage.getItem('ashfall-foundry-v04')}catch{}}
 function persist(){if(storageReadIssue){status('Original saved data requires recovery. Export the original backup before replacing storage.');return false}try{localStorage.setItem('ashfall-foundry-v04',JSON.stringify(collection));return true}catch{status('Storage unavailable or full. Export your collection.');return false}}
 function download(name,data,type='application/json'){let a=el('a',null,document.body);a.href=URL.createObjectURL(new Blob([data],{type}));a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),1000);a.remove()}
@@ -822,8 +838,8 @@ function textInput(p,target,k,label){el('label',label,p);let i=el('input',null,p
 function numeric(p,target,k,label){let i=textInput(p,target,k,label);i.type='number';i.min=k==='count'?2:1;i.max=k==='founded'?755:9007199254740991;i.oninput=()=>target[k]=i.value===''?'':Number(i.value)}
 function valid(p){return (!has(p.count)||(Number.isSafeInteger(Number(p.count))&&Number(p.count)>=2))&&(!has(p.founded)||(Number.isInteger(Number(p.founded))&&Number(p.founded)>=1&&Number(p.founded)<=755))}
 function clearArt(){art=[];artPrefs={type:artworkTypes[0],style:artStyles[0],notes:''}}
-function startOver(){draft={};c=null;id=null;managementId=null;locks.clear();expanded.clear();clearArt();status('New blank company. Saved companies retained.');showCustom()}
-function randomize(){c=generate({},c?.name,collection.map(x=>x.data.name));id=null;managementId=null;draft={};locks.clear();expanded.clear();clearArt();status('');render()}
+function startOver(){draft={};c=null;id=null;managementId=null;managementSection='Overview';locks.clear();expanded.clear();clearArt();status('New blank company. Saved companies retained.');showCustom()}
+function randomize(){c=generate({},c?.name,collection.map(x=>x.data.name));id=null;managementId=null;managementSection='Overview';draft={};locks.clear();expanded.clear();clearArt();status('');render()}
 function reroll(keys){let keep=Object.fromEntries(Object.entries(c).filter(([k])=>!keys.includes(k)||locks.has(k)));if(keys.includes('count')&&!locks.has('count'))delete keep.size;const oldFinance=c.finance;c=generate(keep,c.name,collection.filter(x=>x.id!==id).map(x=>x.data.name));if(oldFinance!==undefined)c.finance=oldFinance;render()}
 // Optional creator-provided artwork. No changes to generated data or canon status.
 const foundryArtwork={"Identity":[["ashfall-redmill-emblem.webp","Redmill Union heraldry • fictional non-canon example"],["ashfall-redmill-company.webp","Redmill Union • fictional non-canon example"]],"History":[["ashfall-explorer.webp","Exploration and historical recovery • illustration"],["ashfall-researcher.webp","Research and archives • illustration"]],"Membership":[["ashfall-company-membership.webp","Fantasy-industrial company portrait • illustration"]],"Equipment":[["ashfall-mercenary-equipment.webp","Fictional armor • visual reference"],["ashfall-warhound.webp","Warhound • visual reference"],["ashfall-frontier-cloaks.webp","Frontier clothing • visual reference"]],"Geography":[["ashfall-ashmere-banner.webp","Ashmere skyline • illustration"]],"About":[["ashfall-dossier-reference.webp","Dossier design reference • embedded text is illustrative and unverified"]]};
@@ -1016,17 +1032,15 @@ function diplomacyPanel(parent,state,entry,dispatch){
 }
 
 
-function worldDashboard(parent,state,entry,modules){
+function worldDashboard(parent,state,entry,jump){
  const d=el('section',null,parent);el('h3','Company overview',d);const sum=worldSummary(state,entry.data.finance),g=el('div',null,d,'grid');for(const [label,value] of [['Due payables',sum.payable.toLocaleString()+' crowns'],['Due receivables',sum.receivable.toLocaleString()+' crowns'],['Current simulated personnel',sum.personnel===null?'Register not established':sum.personnel.toLocaleString()],['Current properties',sum.properties],['Open projects',sum.projects],['Open agreements',sum.agreements],['Diplomatic contacts',sum.contacts],['Overdue project/agreement targets',sum.overdue]]){const box=el('div',null,g,'field');el('label',label,box);el('p',String(value),box);}
  el('p','Narrative event: '+(sum.pending?'Awaiting creator decision':availableEvent(state)?'Available on request':'Not currently available'),d,'muted');
- const nav=el('div',null,d,'row');function jump(name){const target=modules[name];if(target){target.open=true;target.scrollIntoView({behavior:'smooth',block:'start'});}}
- for(const name of ['Calendar','Finances','Personnel','Headquarters','Properties','Agreements','Events','Statistics','Chronicle'])btn(nav,name,()=>jump(name));
  const preview=el('details',null,d);preview.open=true;el('summary','Due now and upcoming • next 35 days',preview);const rows=sum.rows.slice(0,8);
  if(!rows.length)el('p','No scheduled entries in this period.',preview,'muted');
  for(const item of rows){const box=el('div',null,preview,'field');el('p',item.title,box);el('p',(item.offset<0?'Overdue • ':item.offset===0?'Today • ':'Upcoming • ')+simDateText(item.date)+' • '+item.detail,box,'muted');btn(box,'Open '+item.module,()=>jump(item.module));}
  if(sum.rows.length>rows.length)btn(preview,'View full agenda ('+sum.rows.length+')',()=>jump('Calendar'));return d;
 }
-function unifiedCalendar(parent,state,dispatch,modules){
+function unifiedCalendar(parent,state,dispatch,jump){
  const cal=el('details',null,parent);el('summary','Unified calendar • '+simDateText(state.date),cal);el('p','13 months × 35 days. All dates are fictional. Advance only when confirmed; no automatic payments, completed projects, agreement outcomes or event resolutions.',cal,'muted');
  const grid=el('div',null,cal,'grid');for(const [days,label] of [[1,'Advance 1 day'],[7,'Advance 7 days'],[35,'Advance 1 month']]){const box=el('div',null,grid,'field');const preview=calendarAdvancePreview(state,days);
  if(preview){el('p',simDateText(preview.target),box);el('p','Due at target: '+preview.payable.toLocaleString()+' crowns payable; '+preview.receivable.toLocaleString()+' receivable. '+preview.deadlines+' project/agreement targets; '+preview.anniversaries+' personnel anniversaries within interval.',box,'muted');if(preview.pending)el('p','An open narrative event will remain unresolved.',box,'muted');}
@@ -1034,12 +1048,12 @@ function unifiedCalendar(parent,state,dispatch,modules){
  const month=el('details',null,cal);el('summary','Current month • day-by-day',month);el('p','Select a day to inspect dated records and agenda items.',month,'muted');
  const start={year:state.date.year,month:state.date.month,day:1};const monthRows=worldAgenda(state,35-state.date.day);const markers=new Set(monthRows.filter(x=>x.date.year===start.year&&x.date.month===start.month).map(x=>x.date.day));for(const e of state.journal)if(e.date.year===start.year&&e.date.month===start.month)markers.add(e.date.day);
  const calendarGrid=el('div',null,month,'world-calendar-grid'),dayDetail=el('div',null,month,'field');
- function showDay(day){dayDetail.replaceChildren();const date={...start,day};el('p',simDateText(date),dayDetail);const history=state.journal.filter(e=>simDayIndex(e.date)===simDayIndex(date));const agenda=monthRows.filter(e=>simDayIndex(e.date)===simDayIndex(date));for(const x of history)el('p',x.text,dayDetail);for(const x of agenda){el('p',x.title+' • '+x.detail,dayDetail);btn(dayDetail,'Open '+x.module,()=>{const target=modules[x.module];if(target){target.open=true;target.scrollIntoView({behavior:'smooth',block:'start'});}});}if(!history.length&&!agenda.length)el('p','No recorded items on this date.',dayDetail,'muted');}
+ function showDay(day){dayDetail.replaceChildren();const date={...start,day};el('p',simDateText(date),dayDetail);const history=state.journal.filter(e=>simDayIndex(e.date)===simDayIndex(date));const agenda=monthRows.filter(e=>simDayIndex(e.date)===simDayIndex(date));for(const x of history)el('p',x.text,dayDetail);for(const x of agenda){el('p',x.title+' • '+x.detail,dayDetail);btn(dayDetail,'Open '+x.module,()=>jump(x.module));}if(!history.length&&!agenda.length)el('p','No recorded items on this date.',dayDetail,'muted');}
  for(let day=1;day<=35;day++){const button=btn(calendarGrid,String(day)+(markers.has(day)?' •':''),()=>showDay(day));button.setAttribute('aria-label','Calendar day '+day+(day===state.date.day?' (current day)':''));if(day===state.date.day)button.className+=' primary';}showDay(state.date.day);
  const agenda=el('details',null,cal);agenda.open=true;el('summary','Full agenda',agenda);const range=el('select',null,agenda);range.setAttribute('aria-label','Agenda horizon');for(const [n,label] of [[0,'Due now and overdue'],[7,'Next 7 days'],[35,'Next 35 days'],[455,'Next fictional year']]){const o=el('option',label,range);o.value=String(n);}range.value='35';
  const filter=el('select',null,agenda);filter.setAttribute('aria-label','Agenda category');for(const name of ['All categories','Finances','Headquarters','Agreements','Personnel','Events']){const o=el('option',name,filter);o.value=name;}filter.value='All categories';
  const search=el('input',null,agenda);search.type='search';search.placeholder='Search agenda';search.setAttribute('aria-label','Search agenda');const result=el('div',null,agenda);let page=0;
- function draw(){result.replaceChildren();const q=search.value.trim().toLowerCase();const matches=worldAgenda(state,Number(range.value)).filter(x=>(filter.value==='All categories'||x.module===filter.value)&&[x.title,x.detail,x.module].join(' ').toLowerCase().includes(q));const pages=Math.max(1,Math.ceil(matches.length/25));page=Math.min(page,pages-1);el('p',matches.length+' entries • Page '+(page+1)+' of '+pages,result,'muted');for(const x of matches.slice(page*25,page*25+25)){const row=el('div',null,result,'field');el('p',x.title,row);el('p',(x.offset<0?'Past due • ':x.offset===0?'Today • ':'Upcoming • ')+simDateText(x.date),row,'muted');el('p',x.detail,row,'muted');btn(row,'Open '+x.module,()=>{const target=modules[x.module];if(target){target.open=true;target.scrollIntoView({behavior:'smooth',block:'start'});}});}if(!matches.length)el('p','No matching agenda entries.',result,'muted');if(pages>1){const buttons=el('div',null,result,'row');btn(buttons,'Previous agenda page',()=>{page--;draw()}).disabled=page===0;btn(buttons,'Next agenda page',()=>{page++;draw()}).disabled=page>=pages-1;}}
+ function draw(){result.replaceChildren();const q=search.value.trim().toLowerCase();const matches=worldAgenda(state,Number(range.value)).filter(x=>(filter.value==='All categories'||x.module===filter.value)&&[x.title,x.detail,x.module].join(' ').toLowerCase().includes(q));const pages=Math.max(1,Math.ceil(matches.length/25));page=Math.min(page,pages-1);el('p',matches.length+' entries • Page '+(page+1)+' of '+pages,result,'muted');for(const x of matches.slice(page*25,page*25+25)){const row=el('div',null,result,'field');el('p',x.title,row);el('p',(x.offset<0?'Past due • ':x.offset===0?'Today • ':'Upcoming • ')+simDateText(x.date),row,'muted');el('p',x.detail,row,'muted');btn(row,'Open '+x.module,()=>jump(x.module));}if(!matches.length)el('p','No matching agenda entries.',result,'muted');if(pages>1){const buttons=el('div',null,result,'row');btn(buttons,'Previous agenda page',()=>{page--;draw()}).disabled=page===0;btn(buttons,'Next agenda page',()=>{page++;draw()}).disabled=page>=pages-1;}}
  const reset=()=>{page=0;draw()};range.onchange=reset;filter.onchange=reset;search.oninput=reset;draw();return cal;
 }
 function unifiedChronicle(parent,state,dispatch){
@@ -1051,12 +1065,64 @@ function unifiedChronicle(parent,state,dispatch){
  const reset=()=>{page=0;draw()};search.oninput=reset;filter.onchange=reset;order.onchange=reset;draw();return journal;
 }
 
+
+const managementSections=['Overview','Calendar','Finances','Personnel','Headquarters','Properties','Agreements','Events','Statistics','Chronicle'];
+const managementSectionNotes={Overview:'Company summary and upcoming developments',Calendar:'Dates, agenda and time progression',Finances:'Crown ledger, bills and receipts',Personnel:'Named characters and histories',Headquarters:'Facility catalog and development projects',Properties:'Locations, ordinary inventory and services',Agreements:'Contacts, diplomacy and agreements',Events:'Proposed narrative decisions',Statistics:'Creator-assessed narrative statistics',Chronicle:'Complete dated company history'};
+function managementStats(parent,state){  const stats=el('div',null,parent,'grid');for(const [key,label] of Object.entries(simStatNames)){const box=el('div',null,stats,'field');el('label',label,box);el('p',state.stats[key]===null?'Not assessed':state.stats[key]+' / 100',box);if(state.stats[key]!==null){const meter=el('progress',null,box,'sim-meter');meter.max=100;meter.value=state.stats[key];meter.setAttribute('aria-label',label);}}
+}
+function managementAssessment(parent,state,dispatch){ const assessment=el('details',null,parent);el('summary','Company statistics • creator assessment',assessment);el('p','Five proposed narrative statistics, each from 0 to 100. They are not real-world capability scores. Neutral starting values are 50 unless you choose otherwise. Changes are dated in the chronicle. Resolve an open event before editing statistics.',assessment,'muted');
+ assessment.open=!validStats(state.stats);const inputs={};for(const [key,label] of Object.entries(simStatNames)){const row=el('div',null,assessment,'field');el('label',label,row);const inp=el('input',null,row);inp.type='number';inp.min='0';inp.max='100';inp.step='1';inp.value=String(state.stats[key]??50);inp.setAttribute('aria-label','Assess '+label);inp.disabled=!!state.pendingEvent;inputs[key]=inp;}
+ const assess=btn(assessment,'Save company statistics',()=>dispatch({type:'stats.assessed',stats:Object.fromEntries(Object.entries(inputs).map(([k,x])=>[k,x.value.trim()?Number(x.value):NaN]))}));assess.disabled=!!state.pendingEvent;
+return assessment;}
+function managementEvents(parent,state,dispatch){ const eventBox=el('details',null,parent);el('summary','Company events',eventBox);eventBox.open=!!state.pendingEvent;el('p','Fictional workplace, commercial and community events. Open one event at a time; at least seven calendar days must pass between offers. No automatic charges, combat outcomes or changes to the original dossier.',eventBox,'muted');
+ if(state.pendingEvent){const event=eventTemplate(state.pendingEvent.templateId);el('h3',event.title,eventBox);el('p',event.body,eventBox);for(const choice of event.choices){const card=el('div',null,eventBox,'field');el('p',choice.label,card);el('p',changesText(state.stats,applyEventStats(state.stats,choice)),card,'muted');btn(card,'Choose: '+choice.label,()=>{if(confirm('Record this fictional event choice?'))dispatch({type:'event.resolved',eventId:state.pendingEvent.id,choiceId:choice.id});});}}
+ else if(!validStats(state.stats))el('p','Assess all five statistics before opening an event.',eventBox,'muted');
+ else{const available=availableEvent(state);const open=btn(eventBox,'Open next narrative event',()=>dispatch({type:'event.issued'}));open.disabled=!available;if(!available)el('p','Advance the calendar to allow another event offer.',eventBox,'muted');}
+ const resolved=state.journal.filter(x=>x.type==='event.resolved');el('p',resolved.length+' resolved events • '+simEventLibrary.length+' narrative templates',eventBox,'muted');
+return eventBox;}
+function beginnerGuide(parent){
+ const guide=el('details',null,parent,'beginner-guide');el('summary','Beginner guide • optional',guide);
+ for(const [title,description] of [['1. Save a company','Generate or customize a dossier, then save it in Collection.'],['2. Establish the timeline','Initialize Management at a proposed Ashfall date.'],['3. Set up your records','Establish opening crowns in the dossier, then save. In Management, assess statistics and initialize personnel if desired.'],['4. Develop your company','Add ordinary properties, projects, characters and commercial relationships at your own pace.'],['5. Advance time','Use Calendar to preview deadlines. Confirm payments in the original module; time alone does not spend crowns.'],['6. Protect your work','Export JSON backups from Collection or the company header. Management is local to this browser and never automatically canon.']]){el('h4',title,guide);el('p',description,guide);}
+ return guide;
+}
+function managementWorkspace(parent,state,entry,dispatch){
+ const shell=el('section',null,parent,'management-workspace');el('div','COMPANY DIRECTORY / MANAGEMENT',shell,'eyebrow');
+ const menu=el('div',null,shell,'management-menu');menu.setAttribute('aria-label','Management sections');
+ const heading=el('h3',null,shell,'management-heading'),hint=el('p',null,shell,'muted'),out=el('div',null,shell,'management-content');const built=new Map(),buttons=new Map();
+ function openSection(name,scroll=false){
+ if(!managementSections.includes(name))name='Overview';managementSection=name;heading.textContent=name;hint.textContent=managementSectionNotes[name];
+ for(const [k,b] of buttons)b.setAttribute('aria-pressed',k===name?'true':'false');
+ for(const [k,p] of built)p.hidden=k!==name;
+ if(!built.has(name)){
+ const box=el('div',null,out,'management-module');box.setAttribute('aria-label',name+' module');built.set(name,box);let node;
+ if(name==='Overview'){worldDashboard(box,state,entry,jump);managementStats(box,state);beginnerGuide(box);}
+ else if(name==='Calendar')node=unifiedCalendar(box,state,dispatch,jump);
+ else if(name==='Finances')node=economyPanel(box,state,entry,dispatch);
+ else if(name==='Personnel')node=personnelPanel(box,state,entry,dispatch);
+ else if(name==='Headquarters')node=headquartersPanel(box,state,entry,dispatch);
+ else if(name==='Properties')node=propertyPanel(box,state,entry,dispatch);
+ else if(name==='Agreements')node=diplomacyPanel(box,state,entry,dispatch);
+ else if(name==='Events')node=managementEvents(box,state,dispatch);
+ else if(name==='Statistics')node=managementAssessment(box,state,dispatch);
+ else if(name==='Chronicle')node=unifiedChronicle(box,state,dispatch);
+ if(node)node.open=true;
+ }
+ if(scroll)heading.scrollIntoView({behavior:'auto',block:'start'});
+ }
+ function jump(name){openSection(name,true);}
+ for(const name of managementSections){const b=btn(menu,name,()=>openSection(name,true));buttons.set(name,b);}
+ el('p','Switch sections freely. Unsubmitted fields stay in this view until a record is saved or the company is reopened. Save important changes before leaving Management.',shell,'muted');
+ openSection(managementSection);return shell;
+}
+
 function showManagement(companyId){
+ const previousCompany=managementId;
  if(typeof companyId==='string')managementId=companyId;else if(id&&collection.some(x=>x.id===id))managementId=id;
+ if(previousCompany!==managementId||tab!=='manage')managementSection='Overview';
  const v=view('manage');el('h2','Company management',v);el('p','Optional local simulation • All events and dates are proposed story development, never automatic canon.',v,'muted');btn(v,'Collapse all',collapseAllDetails);
  const picker=el('section',null,v);el('label','Saved company',picker);const choice=el('select',null,picker);choice.setAttribute('aria-label','Management company');const blank=el('option','Choose a saved company',choice);blank.value='';
  for(const x of [...collection].sort((a,b)=>a.data.name.localeCompare(b.data.name))){const o=el('option',x.data.name,choice);o.value=x.id;}
- if(!collection.some(x=>x.id===managementId))managementId=null;choice.value=managementId||'';choice.onchange=()=>{managementId=choice.value||null;showManagement(managementId||'');};
+ if(!collection.some(x=>x.id===managementId))managementId=null;choice.value=managementId||'';choice.onchange=()=>{showManagement(choice.value||'');};
  if(c)btn(picker,'Save current dossier & open headquarters',()=>{if(save())showManagement(id);});
  if(!collection.length){el('p','Create and save a company first. The generator does not require management mode.',picker,'muted');btn(picker,'Custom company',showCustom);}
  const entry=collection.find(x=>x.id===managementId);if(!entry)return;
@@ -1072,24 +1138,8 @@ function showManagement(companyId){
  }else if(!validSimulation(migrateSimulation(entry.simulation))){el('p','This management record uses an unsupported version or is invalid. It is preserved unchanged; export a backup. Editing is disabled.',panel,'warn');}
  else{
   const state=migrateSimulation(entry.simulation);if(state.personnel)el('p','Simulated personnel: '+personnelCounts(state.personnel).total.toLocaleString(),panel);el('h3',simDateText(state.date),panel);if(entry.simulation.schemaVersion!==SIM_SCHEMA)el('p','Legacy management record: its history will be preserved when your next change is saved.',panel,'muted');el('p','Revision '+state.revision+' • Saved locally',panel,'muted');
-  const stats=el('div',null,panel,'grid');for(const [key,label] of Object.entries(simStatNames)){const box=el('div',null,stats,'field');el('label',label,box);el('p',state.stats[key]===null?'Not assessed':state.stats[key]+' / 100',box);if(state.stats[key]!==null){const meter=el('progress',null,box,'sim-meter');meter.max=100;meter.value=state.stats[key];meter.setAttribute('aria-label',label);}}
   function dispatch(command){const next=transitionSimulation(state,{...command,expectedRevision:state.revision});if(!next){status('Management command rejected. Check the entered values or current record.');return;}if(commitSimulation(entry.id,state.revision,next)){status('Management record saved.');showManagement(entry.id);}}
-  const modules={};worldDashboard(v,state,entry,modules);
-  modules.Calendar=unifiedCalendar(v,state,dispatch,modules);
-  modules.Headquarters=headquartersPanel(v,state,entry,dispatch);
-  modules.Properties=propertyPanel(v,state,entry,dispatch);
-  modules.Agreements=diplomacyPanel(v,state,entry,dispatch);
-  modules.Finances=economyPanel(v,state,entry,dispatch);
-  modules.Personnel=personnelPanel(v,state,entry,dispatch);
- const assessment=el('details',null,v);modules.Statistics=assessment;el('summary','Company statistics • creator assessment',assessment);el('p','Five proposed narrative statistics, each from 0 to 100. They are not real-world capability scores. Neutral starting values are 50 unless you choose otherwise. Changes are dated in the chronicle. Resolve an open event before editing statistics.',assessment,'muted');
- assessment.open=!validStats(state.stats);const inputs={};for(const [key,label] of Object.entries(simStatNames)){const row=el('div',null,assessment,'field');el('label',label,row);const inp=el('input',null,row);inp.type='number';inp.min='0';inp.max='100';inp.step='1';inp.value=String(state.stats[key]??50);inp.setAttribute('aria-label','Assess '+label);inp.disabled=!!state.pendingEvent;inputs[key]=inp;}
- const assess=btn(assessment,'Save company statistics',()=>dispatch({type:'stats.assessed',stats:Object.fromEntries(Object.entries(inputs).map(([k,x])=>[k,x.value.trim()?Number(x.value):NaN]))}));assess.disabled=!!state.pendingEvent;
- const eventBox=el('details',null,v);modules.Events=eventBox;el('summary','Company events',eventBox);eventBox.open=!!state.pendingEvent;el('p','Fictional workplace, commercial and community events. Open one event at a time; at least seven calendar days must pass between offers. No automatic charges, combat outcomes or changes to the original dossier.',eventBox,'muted');
- if(state.pendingEvent){const event=eventTemplate(state.pendingEvent.templateId);el('h3',event.title,eventBox);el('p',event.body,eventBox);for(const choice of event.choices){const card=el('div',null,eventBox,'field');el('p',choice.label,card);el('p',changesText(state.stats,applyEventStats(state.stats,choice)),card,'muted');btn(card,'Choose: '+choice.label,()=>{if(confirm('Record this fictional event choice?'))dispatch({type:'event.resolved',eventId:state.pendingEvent.id,choiceId:choice.id});});}}
- else if(!validStats(state.stats))el('p','Assess all five statistics before opening an event.',eventBox,'muted');
- else{const available=availableEvent(state);const open=btn(eventBox,'Open next narrative event',()=>dispatch({type:'event.issued'}));open.disabled=!available;if(!available)el('p','Advance the calendar to allow another event offer.',eventBox,'muted');}
- const resolved=state.journal.filter(x=>x.type==='event.resolved');el('p',resolved.length+' resolved events • '+simEventLibrary.length+' narrative templates',eventBox,'muted');
- modules.Chronicle=unifiedChronicle(v,state,dispatch);
+  managementWorkspace(v,state,entry,dispatch);
  }
  const roadmap=el('details',null,v);el('summary','Management development roadmap',roadmap);for(const [name,description] of simRoadmap){const item=el('div',null,roadmap,'field');el('label',name,item);el('p',description,item);}
 }
